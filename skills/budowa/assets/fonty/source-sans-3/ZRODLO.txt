@@ -1,0 +1,6 @@
+rodzina: Source Sans 3
+zapytanie: https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..600&display=swap
+licencja: ofl/sourcesans3/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+source-sans-3-latin-ext-400-600.woff2 60048 B sha256 ed3571ea9ff752f1c846f1c9ad2b0006de42f478a2db9163a74db0729a4eb281
+source-sans-3-latin-400-600.woff2 28792 B sha256 ac057a5593cbe3df0d2585da5dd5f33b8efa84aa30550c710fe061b37fc5c54b

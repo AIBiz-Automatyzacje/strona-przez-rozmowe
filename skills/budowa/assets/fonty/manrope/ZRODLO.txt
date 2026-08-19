@@ -1,0 +1,6 @@
+rodzina: Manrope
+zapytanie: https://fonts.googleapis.com/css2?family=Manrope:wght@600..800&display=swap
+licencja: ofl/manrope/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+manrope-latin-ext-600-800.woff2 15240 B sha256 ce093b341d9c10658ee1eaa85c5f8042ff3307bc6ccfc5f405616eb437f0009e
+manrope-latin-600-800.woff2 24576 B sha256 e310b55a7fd9677f5e3555e6c6c4d064fa1f1d24393f0ddbe217cea12a8c432f

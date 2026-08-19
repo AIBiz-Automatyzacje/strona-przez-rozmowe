@@ -1,0 +1,24 @@
+<?php
+/**
+ * Konfiguracja formularza — WŁAŚCICIEL: krok publikacji.
+ *
+ * Budowa tworzy ten plik z pustymi wartościami tylko wtedy, gdy go nie ma,
+ * i nigdy go nie nadpisuje. Publikacja wpisuje wartości po ustawieniu
+ * hostingu i skrzynki. Dopóki ODBIORCA jest pusty, formularz odpowiada
+ * uczciwym stanem „błąd" (kod 503) — nigdy udawanym „wysłano".
+ */
+return [
+    // adres, na który mają przychodzić zgłoszenia (skrzynka właściciela firmy)
+    'ODBIORCA' => '',
+    // adres nadawcy WE WŁASNEJ DOMENIE strony (SPF), np. formularz@twojadomena.pl
+    'NADAWCA' => '',
+    // nazwa nadawcy widoczna w skrzynce, np. „Formularz — Pranie u Pawła"
+    'NAZWA_NADAWCY' => '',
+    // katalog na kopie zgłoszeń POZA katalogiem strony (deploy go nie nadpisze);
+    // pusty = bez kopii i bez limitu na IP w pliku (limit działa w katalogu tymczasowym)
+    'KOPIA_KATALOG' => '',
+    // maksymalny rozmiar załącznika w bajtach (≤ upload_max_filesize i post_max_size hostingu)
+    'LIMIT_ZALACZNIKA_B' => 5242880,
+    // ile dni trzymać kopie zgłoszeń (dane osobowe — nie bezterminowo)
+    'RETENCJA_DNI' => 60,
+];

@@ -1,0 +1,6 @@
+rodzina: Fraunces
+zapytanie: https://fonts.googleapis.com/css2?family=Fraunces:wght@500..700&display=swap
+licencja: ofl/fraunces/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+fraunces-latin-ext-500-700.woff2 33640 B sha256 f1451edd6434085c4f9f3a8b4a674182dd7d6acccf53bfced19fd167f0705a06
+fraunces-latin-500-700.woff2 36560 B sha256 88e17be075f1be50ab67b057b99e3701b828f44ed28f9452df6c02645bb0cba9

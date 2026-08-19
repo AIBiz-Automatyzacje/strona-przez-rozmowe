@@ -1,0 +1,6 @@
+rodzina: Space Grotesk
+zapytanie: https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&display=swap
+licencja: ofl/spacegrotesk/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+space-grotesk-latin-ext-500-700.woff2 18924 B sha256 054c266fbb441ee059365dba0885d206f67ca05b375de869b88e02ebfccc9b9d
+space-grotesk-latin-500-700.woff2 22320 B sha256 a0d054c4af557de20afd6ca59f47ab353bcaec49c63ff04b6c9d39d0f8910557

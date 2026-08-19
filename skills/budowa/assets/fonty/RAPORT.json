@@ -1,0 +1,90 @@
+{
+ "archivo-black": {
+  "pliki": [
+   "archivo-black-latin-ext-400.woff2",
+   "archivo-black-latin-400.woff2"
+  ],
+  "bajty": 16192,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "anton": {
+  "pliki": [
+   "anton-latin-ext-400.woff2",
+   "anton-latin-400.woff2"
+  ],
+  "bajty": 33300,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "space-grotesk": {
+  "pliki": [
+   "space-grotesk-latin-ext-500-700.woff2",
+   "space-grotesk-latin-500-700.woff2"
+  ],
+  "bajty": 41244,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "manrope": {
+  "pliki": [
+   "manrope-latin-ext-600-800.woff2",
+   "manrope-latin-600-800.woff2"
+  ],
+  "bajty": 39816,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "fraunces": {
+  "pliki": [
+   "fraunces-latin-ext-500-700.woff2",
+   "fraunces-latin-500-700.woff2"
+  ],
+  "bajty": 70200,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "playfair-display": {
+  "pliki": [
+   "playfair-display-latin-ext-600-700.woff2",
+   "playfair-display-latin-600-700.woff2"
+  ],
+  "bajty": 59440,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "inter": {
+  "pliki": [
+   "inter-latin-ext-400-600.woff2",
+   "inter-latin-400-600.woff2"
+  ],
+  "bajty": 133704,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ },
+ "source-sans-3": {
+  "pliki": [
+   "source-sans-3-latin-ext-400-600.woff2",
+   "source-sans-3-latin-400-600.woff2"
+  ],
+  "bajty": 88840,
+  "podzbiory": [
+   "latin",
+   "latin-ext"
+  ]
+ }
+}

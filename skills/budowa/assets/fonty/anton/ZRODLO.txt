@@ -1,0 +1,6 @@
+rodzina: Anton
+zapytanie: https://fonts.googleapis.com/css2?family=Anton:wght@400&display=swap
+licencja: ofl/anton/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+anton-latin-ext-400.woff2 21296 B sha256 ae1a8ac1c2899a66eed47a851201bb78a56664bf8da6d34a9ee226582d15ac19
+anton-latin-400.woff2 12004 B sha256 23aab0b2692a0c89eb7997d3c7cf5bda41276d6cd4ab6cc0edc3edfcece32b09

@@ -1,0 +1,6 @@
+rodzina: Archivo Black
+zapytanie: https://fonts.googleapis.com/css2?family=Archivo+Black:wght@400&display=swap
+licencja: ofl/archivoblack/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+archivo-black-latin-ext-400.woff2 6400 B sha256 372c9e5a54c31769d66ecd35c37142f1ecff9f5996abd7ffff5e97e8032cce96
+archivo-black-latin-400.woff2 9792 B sha256 4eca2abdbbc1998c3a286e2e83a2256be5263ccb801aa93b00c64fea891efd3a

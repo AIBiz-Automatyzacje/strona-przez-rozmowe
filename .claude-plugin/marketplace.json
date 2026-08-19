@@ -1,0 +1,13 @@
+{
+  "name": "strona-przez-rozmowe",
+  "owner": {
+    "name": "Kacper Trzepieciński (Akademia Automatyzacji)"
+  },
+  "plugins": [
+    {
+      "name": "strona-przez-rozmowe",
+      "source": "./",
+      "description": "6 skilli kursu „strona przez rozmowę”: wywiad → styl → teksty → grafiki → budowa → publikacja. Strona WWW małej lokalnej firmy zbudowana i opublikowana wyłącznie rozmową."
+    }
+  ]
+}

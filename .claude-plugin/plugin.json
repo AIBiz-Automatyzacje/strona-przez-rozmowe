@@ -1,0 +1,11 @@
+{
+  "name": "strona-przez-rozmowe",
+  "version": "1.0.0",
+  "description": "Kurs „strona przez rozmowę”: 6 skilli, którymi nietechniczny właściciel małej lokalnej firmy buduje i publikuje swoją stronę WWW wyłącznie rozmową — wywiad → styl → teksty → grafiki → budowa → publikacja. Bez terminala, bez instalowania, bez otwierania plików; stan siedzi w plikach projektu, nie w rozmowie.",
+  "author": {
+    "name": "Kacper Trzepieciński (Akademia Automatyzacji)"
+  },
+  "homepage": "https://github.com/AIBiz-Automatyzacje/strona-przez-rozmowe",
+  "license": "MIT",
+  "keywords": ["strona", "www", "kurs", "polski", "hostinger", "small-business"]
+}

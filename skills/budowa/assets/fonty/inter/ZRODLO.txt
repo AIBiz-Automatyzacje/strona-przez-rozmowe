@@ -1,0 +1,6 @@
+rodzina: Inter
+zapytanie: https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap
+licencja: ofl/inter/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+inter-latin-ext-400-600.woff2 85272 B sha256 a28eb6d3ccb534ae0c94ca999371df024aab60b08c3c8a5720ee9e32fa0faaa2
+inter-latin-400-600.woff2 48432 B sha256 c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4

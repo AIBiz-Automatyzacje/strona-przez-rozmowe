@@ -1,0 +1,346 @@
+// ===== KORPUS wyslij.php — kurs „strona przez rozmowę", korpus/1.2.0 =====
+// Od tej linii do końca pliku: ZAMROŻONY korpus. Budowa go nie edytuje —
+// lint porównuje SHA-256 tego fragmentu z kopią w skillu. Dane strony
+// (pola, teksty stanów, temat, tokeny) są w bloku $DANE nad tą linią,
+// konfiguracja hostingu (odbiorca, nadawca, kopia, limit) w
+// formularz-konfig.php (właściciel: publikacja).
+//
+// Zasady (formularz-php-instrukcja.md + review 17.08.2026):
+//   From: WŁASNA domena (SPF), Reply-To: adres z formularza tylko gdy jest pole e-mail,
+//   -f jako piąty argument mail(); żadnych znaków CR/LF w nagłówkach;
+//   nazwy pól bez spacji; pusty ODBIORCA → zawsze „błąd" (503), nigdy „wysłano";
+//   post_max_size / UPLOAD_ERR_* / finfo / HEIC → „błąd" z tekstem z tresc.md;
+//   mail()=true to nie doręczenie → kopia lokalna, gdy skonfigurowana;
+//   „wysłano" TYLKO gdy mail() przyjęło — kopia to zabezpieczenie, nie substytut;
+//   skonfigurowany KOPIA_KATALOG musi być zapisywalny → inaczej błąd 500, nie /tmp.
+
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+$KONFIG_DOMYSLNA = [
+    'ODBIORCA' => '', 'NADAWCA' => '', 'NAZWA_NADAWCY' => '',
+    'KOPIA_KATALOG' => '', 'LIMIT_ZALACZNIKA_B' => 5242880, 'RETENCJA_DNI' => 60,
+];
+$plikKonfig = __DIR__ . '/formularz-konfig.php';
+$KONFIG = is_file($plikKonfig) ? (@include $plikKonfig) : [];
+$KONFIG = array_merge($KONFIG_DOMYSLNA, is_array($KONFIG) ? $KONFIG : []);
+
+const LIMIT_NA_GODZINE = 5;       // zgłoszeń z jednego adresu IP
+const MIN_CZAS_WYPELNIENIA = 3;   // sekundy; znacznik ustawia JS, bez JS kontrola pomijana
+const TYPY_ZALACZNIKA = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp',
+                         'image/heic' => 'heic', 'image/heif' => 'heif'];
+
+// ───────────────────────── narzędzia ─────────────────────────
+
+function chceJson(): bool
+{
+    return str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
+}
+
+function tekst(string $klucz): string
+{
+    global $DANE;
+    return (string) ($DANE['teksty'][$klucz] ?? '');
+}
+
+/** Kończy działanie: JSON dla fetch, strona HTML w stylu strony dla zwykłego POST/GET. */
+function zakoncz(bool $ok, string $komunikat, int $kod = 200): never
+{
+    global $DANE;
+    http_response_code($kod);
+    if (chceJson()) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => $ok, 'komunikat' => $komunikat], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    $t = $DANE['tokeny'] ?? [];
+    $tlo = htmlspecialchars((string) ($t['tlo'] ?? '#ffffff'), ENT_QUOTES, 'UTF-8');
+    $tekst = htmlspecialchars((string) ($t['tekst'] ?? '#1a1a1a'), ENT_QUOTES, 'UTF-8');
+    $akcent = htmlspecialchars((string) ($t['akcent'] ?? '#1a1a1a'), ENT_QUOTES, 'UTF-8');
+    $font = htmlspecialchars((string) ($t['font'] ?? 'system-ui, sans-serif'), ENT_QUOTES, 'UTF-8');
+    $tytul = htmlspecialchars($ok ? tekst('tytul_wyslano') : tekst('tytul_blad'), ENT_QUOTES, 'UTF-8');
+    $bezpieczny = htmlspecialchars($komunikat, ENT_QUOTES, 'UTF-8');
+    $powrot = htmlspecialchars((string) ($DANE['powrot'] ?? 'index.html'), ENT_QUOTES, 'UTF-8');
+    $powrotTekst = htmlspecialchars(tekst('powrot'), ENT_QUOTES, 'UTF-8');
+    echo <<<HTML
+    <!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{$tytul}</title>
+    <style>
+      body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;
+           justify-content:center;background:{$tlo};color:{$tekst};font-family:{$font};
+           padding:40px max(24px,env(safe-area-inset-right)) 40px max(24px,env(safe-area-inset-left));
+           line-height:1.6;font-size:1rem}
+      main{max-width:560px}
+      h1{font-size:1.75rem;line-height:1.15;margin:0 0 16px}
+      p{margin:0 0 24px}
+      a{color:{$akcent};text-decoration:underline}
+      a:focus-visible{outline:3px solid {$akcent};outline-offset:3px}
+    </style></head><body><main>
+      <h1>{$tytul}</h1>
+      <p>{$bezpieczny}</p>
+      <a href="{$powrot}">{$powrotTekst}</a>
+    </main></body></html>
+    HTML;
+    exit;
+}
+
+/** Odrzuca CR/LF/NUL — inaczej pole staje się przekaźnikiem spamu (Bcc: w nagłówku). */
+function bezNowychLinii(string $wartosc): string
+{
+    if (preg_match('/[\r\n\0]/', $wartosc)) {
+        zakoncz(false, tekst('blad'), 400);
+    }
+    return trim($wartosc);
+}
+
+function pole(string $klucz, int $maxDlugosc = 200): string
+{
+    $wartosc = (string) ($_POST[$klucz] ?? '');
+    $wartosc = str_replace("\0", '', $wartosc);
+    return mb_substr(trim($wartosc), 0, $maxDlugosc, 'UTF-8');
+}
+
+function katalogDanych(): string
+{
+    global $KONFIG;
+    $katalog = (string) $KONFIG['KOPIA_KATALOG'];
+    if ($katalog === '') {
+        return sys_get_temp_dir();
+    }
+    if (!is_dir($katalog)) {
+        @mkdir($katalog, 0700, true);
+    }
+    // Skonfigurowany katalog musi przyjmować REALNY zapis — is_writable
+    // nie wykrywa pełnego dysku ani kwoty, a cichy zjazd do /tmp ukrywałby
+    // awarię kopii zgłoszeń i limitu na IP. Plik .test-zapisu niesie czas
+    // ostatniego potwierdzonego zapisu (czyta go krok „sprawdź").
+    if (!is_writable($katalog)
+        || @file_put_contents($katalog . '/.test-zapisu', (string) time(), LOCK_EX) === false) {
+        zakoncz(false, tekst('blad'), 500);
+    }
+    return $katalog;
+}
+
+function bajtyIni(string $klucz): int
+{
+    $w = trim((string) ini_get($klucz));
+    if ($w === '' || $w === '-1') {
+        return PHP_INT_MAX;
+    }
+    $mnoznik = ['k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower(substr($w, -1))] ?? 1;
+    return (int) $w * $mnoznik;
+}
+
+// ───────────────────────── kontrole wstępne ─────────────────────────
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    zakoncz(false, tekst('405'), 405);
+}
+
+// Odbiorca nieustawiony (przed publikacją) — uczciwy błąd, nigdy udawane „wysłano".
+if (trim((string) $KONFIG['ODBIORCA']) === '' || trim((string) $KONFIG['NADAWCA']) === '') {
+    zakoncz(false, tekst('blad'), 503);
+}
+
+// Za duży POST: PHP zostawia wtedy PUSTE $_POST i $_FILES bez błędu — wykryj po Content-Length.
+$dlugosc = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+if ($dlugosc > bajtyIni('post_max_size') || ($dlugosc > 0 && $_POST === [] && $_FILES === [])) {
+    zakoncz(false, tekst('blad'), 413);
+}
+
+// Pułapka na boty: ukryte pole, człowiek go nie wypełni → cicho udajemy sukces.
+if (pole((string) ($DANE['honeypot'] ?? 'firma_www')) !== '') {
+    zakoncz(true, tekst('wyslano'));
+}
+
+// Pułapka czasowa (znacznik z JS; bez JS pomijana).
+$znacznik = (int) pole('_ts', 20);
+if ($znacznik > 0 && (time() - intdiv($znacznik, 1000)) < MIN_CZAS_WYPELNIENIA) {
+    zakoncz(false, tekst('blad'), 429);
+}
+
+// Limit zgłoszeń z jednego IP na godzinę.
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'nieznane');
+$plikLimitu = katalogDanych() . '/formularz-limit-' . hash('sha256', $ip) . '.txt';
+$teraz = time();
+// Osierocone pliki limitu (IP, które nie wróciło) nie mogą leżeć bezterminowo
+// — hash IP to nadal dane pseudonimowe; sprzątanie przy każdym żądaniu.
+foreach (glob(dirname($plikLimitu) . '/formularz-limit-*.txt') ?: [] as $staryPlik) {
+    if ((int) @filemtime($staryPlik) < $teraz - 3600) {
+        @unlink($staryPlik);
+    }
+}
+$znaczniki = is_file($plikLimitu)
+    ? array_filter(array_map('intval', explode(',', (string) file_get_contents($plikLimitu))))
+    : [];
+$znaczniki = array_values(array_filter($znaczniki, static fn(int $t): bool => $t > $teraz - 3600));
+if (count($znaczniki) >= LIMIT_NA_GODZINE) {
+    zakoncz(false, tekst('blad'), 429);
+}
+
+// ───────────────────────── walidacja pól wg $DANE['pola'] ─────────────────────────
+
+$wartosci = [];
+$brakujace = [];
+$emailKlienta = '';
+foreach ($DANE['pola'] as $p) {
+    $nazwa = (string) $p['nazwa'];
+    $typ = (string) ($p['typ'] ?? 'text');
+    if ($typ === 'file') {
+        continue;
+    }
+    if ($typ === 'textarea') {
+        // wielolinijkowe pole: nowe linie dozwolone w treści (idzie do ciała, nie do nagłówków)
+        $w = trim(str_replace("\0", '', (string) ($_POST[$nazwa] ?? '')));
+        $w = mb_substr($w, 0, 4000, 'UTF-8');
+    } else {
+        $w = bezNowychLinii(pole($nazwa, 200));
+    }
+    if (!empty($p['wymagane']) && $w === '') {
+        $brakujace[] = (string) $p['etykieta'];
+    }
+    if ($typ === 'tel' && $w !== '') {
+        $cyfry = preg_replace('/\D/', '', $w) ?? '';
+        if (strlen($cyfry) < 9 || strlen($cyfry) > 15) {
+            $brakujace[] = (string) $p['etykieta'];
+        }
+    }
+    if ($typ === 'email' && $w !== '') {
+        if (!filter_var($w, FILTER_VALIDATE_EMAIL)) {
+            $brakujace[] = (string) $p['etykieta'];
+        } else {
+            $emailKlienta = $w;
+        }
+    }
+    $wartosci[$nazwa] = ['etykieta' => (string) $p['etykieta'], 'wartosc' => $w];
+}
+if ($brakujace) {
+    zakoncz(false, tekst('blad'), 422);
+}
+
+// ───────────────────────── załącznik (opcjonalny) ─────────────────────────
+
+$zalacznik = null;
+foreach ($DANE['pola'] as $p) {
+    if (($p['typ'] ?? '') !== 'file') {
+        continue;
+    }
+    $nazwa = (string) $p['nazwa'];
+    $f = $_FILES[$nazwa] ?? null;
+    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        continue;                                   // pole puste — legalne
+    }
+    if ((int) $f['error'] !== UPLOAD_ERR_OK) {      // INI_SIZE, FORM_SIZE, PARTIAL, NO_TMP_DIR, CANT_WRITE, EXTENSION
+        zakoncz(false, tekst('blad'), 413);
+    }
+    $limit = (int) $KONFIG['LIMIT_ZALACZNIKA_B'];
+    $rozmiar = (int) ($f['size'] ?? 0);
+    if ($rozmiar <= 0 || $rozmiar > $limit || !is_uploaded_file((string) $f['tmp_name'])) {
+        zakoncz(false, tekst('blad'), 413);
+    }
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = (string) ($finfo->file((string) $f['tmp_name']) ?: '');
+    if (!isset(TYPY_ZALACZNIKA[$mime])) {
+        // HEIC z iPhone'a bywa raportowany jako application/octet-stream — wtedy uczciwie „błąd"
+        zakoncz(false, tekst('blad'), 415);
+    }
+    $zalacznik = [
+        'nazwa' => 'zdjecie-' . date('Ymd-His') . '.' . TYPY_ZALACZNIKA[$mime],
+        'mime' => $mime,
+        'dane' => (string) file_get_contents((string) $f['tmp_name']),
+    ];
+    break;                                          // najwyżej jeden załącznik
+}
+
+// ───────────────────────── złożenie wiadomości ─────────────────────────
+
+$linie = [(string) ($DANE['naglowek_wiadomosci'] ?? 'Nowe zgłoszenie z formularza'), str_repeat('─', 52), ''];
+foreach ($wartosci as $w) {
+    $linie[] = $w['etykieta'] . ': ' . ($w['wartosc'] !== '' ? $w['wartosc'] : '(nie podano)');
+}
+$linie[] = '';
+$linie[] = str_repeat('─', 52);
+$linie[] = 'Wysłano: ' . gmdate('Y-m-d H:i:s') . ' UTC';
+$linie[] = 'Adres IP: ' . $ip;
+if ($zalacznik) {
+    $linie[] = 'Załącznik: ' . $zalacznik['nazwa'] . ' (' . $zalacznik['mime'] . ', ' . strlen($zalacznik['dane']) . ' B)';
+}
+$trescTekst = implode("\n", $linie) . "\n";
+
+$nadawca = bezNowychLinii((string) $KONFIG['NADAWCA']);
+$odbiorca = bezNowychLinii((string) $KONFIG['ODBIORCA']);
+$nazwaNadawcy = bezNowychLinii((string) ($KONFIG['NAZWA_NADAWCY'] ?: 'Formularz'));
+
+$naglowki = [
+    'From: ' . mb_encode_mimeheader($nazwaNadawcy, 'UTF-8', 'B') . ' <' . $nadawca . '>',
+    'MIME-Version: 1.0',
+    'X-Mailer: formularz-kurs-strona-przez-rozmowe',
+];
+if ($emailKlienta !== '') {
+    $naglowki[] = 'Reply-To: <' . $emailKlienta . '>';
+}
+
+if ($zalacznik) {
+    $granica = 'granica-' . bin2hex(random_bytes(12));
+    $naglowki[] = 'Content-Type: multipart/mixed; boundary="' . $granica . '"';
+    $cialo = "--{$granica}\r\n"
+        . "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
+        . $trescTekst . "\r\n"
+        . "--{$granica}\r\n"
+        . 'Content-Type: ' . $zalacznik['mime'] . '; name="' . $zalacznik['nazwa'] . "\"\r\n"
+        . "Content-Transfer-Encoding: base64\r\n"
+        . 'Content-Disposition: attachment; filename="' . $zalacznik['nazwa'] . "\"\r\n\r\n"
+        . chunk_split(base64_encode($zalacznik['dane']), 76, "\r\n")
+        . "--{$granica}--\r\n";
+} else {
+    $naglowki[] = 'Content-Type: text/plain; charset=UTF-8';
+    $naglowki[] = 'Content-Transfer-Encoding: 8bit';
+    $cialo = $trescTekst;
+}
+
+$temat = mb_encode_mimeheader((string) ($DANE['temat'] ?? 'Nowe zgłoszenie z formularza'), 'UTF-8', 'B');
+
+// Piąty argument = kopertowy nadawca (Return-Path); zgodny z From → SPF „aligned".
+$wyslano = @mail($odbiorca, $temat, $cialo, implode("\r\n", $naglowki), '-f' . $nadawca);
+
+// ───────────────────────── kopia lokalna (tylko gdy skonfigurowana) ─────────────────────────
+
+if ((string) $KONFIG['KOPIA_KATALOG'] !== '') {
+    $plikLogu = katalogDanych() . '/zgloszenia.jsonl';
+    $wpis = json_encode([
+        'data' => date('c'), 'pola' => array_map(static fn(array $w): string => $w['wartosc'], $wartosci),
+        'zalacznik' => $zalacznik ? $zalacznik['nazwa'] : null, 'ip' => $ip, 'wyslano' => $wyslano,
+    ], JSON_UNESCAPED_UNICODE);
+    @file_put_contents($plikLogu, $wpis . "\n", FILE_APPEND | LOCK_EX);
+    @chmod($plikLogu, 0600);
+    // retencja przy KAŻDYM zapisie — losowe sprzątanie zostawiałoby wpisy
+    // bezterminowo przy małym ruchu, a notka obiecuje konkretny okres
+    if (is_file($plikLogu)) {
+        $granicaCzasu = time() - ((int) $KONFIG['RETENCJA_DNI'] * 86400);
+        $zachowane = [];
+        foreach (file($plikLogu, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $l) {
+            $r = json_decode($l, true);
+            if (is_array($r) && strtotime((string) ($r['data'] ?? '')) > $granicaCzasu) {
+                $zachowane[] = $l;
+            }
+        }
+        @file_put_contents($plikLogu, implode("\n", $zachowane) . "\n", LOCK_EX);
+    }
+}
+
+$znaczniki[] = $teraz;
+@file_put_contents($plikLimitu, implode(',', $znaczniki), LOCK_EX);
+
+// ───────────────────────── odpowiedź ─────────────────────────
+
+// „Wysłano" tylko gdy mail() przyjęło wiadomość — kopia lokalna jest
+// zabezpieczeniem dla właściciela, nie substytutem wysyłki: klient nie może
+// dostać potwierdzenia, gdy wiadomość została wyłącznie w pliku na serwerze.
+if (!$wyslano) {
+    zakoncz(false, tekst('blad'), 500);
+}
+zakoncz(true, tekst('wyslano'));

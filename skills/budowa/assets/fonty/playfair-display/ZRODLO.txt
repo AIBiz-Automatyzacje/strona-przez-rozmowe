@@ -1,0 +1,6 @@
+rodzina: Playfair Display
+zapytanie: https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600..700&display=swap
+licencja: ofl/playfairdisplay/OFL.txt (github.com/google/fonts)
+pobrano: 2026-08-17
+playfair-display-latin-ext-600-700.woff2 20980 B sha256 5628567856d60d714e7a35bcac9e3de08b336d63b12138f61b970990a1ee9547
+playfair-display-latin-600-700.woff2 38460 B sha256 5d91eb5d522a03081946c44c8ca17c902230dfed5f0f9b5014262135d47b15b2
