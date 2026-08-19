@@ -99,7 +99,17 @@ skip link pierwszy, `lang`, jeden `h1`, `<main>`, `viewport`,
 `## Pliki` = każdy plik z właścicielem i hashem, `## Weryfikacja`),
 `wyslij.php` (marker i hash korpusu = kopia w skillu, `$DANE` JSON,
 nazwy pól, stany = `tresc.md`, `formularz-konfig.php` istnieje;
-odbiorca niepusty ⇒ właściciel `publikacja`).
+odbiorca niepusty ⇒ właściciel `publikacja`). Po próbie 2 lint sprawdza
+też: `## Rozliczenie kompletności` (każdy slot grafik i wymaganie
+wizualne `styl.md` ↔ wiersz `użyte`/`zastrzeżenie`, zastrzeżenie
+z powodem — format-strona.md reguła 12), literalne nagłówki i pola
+protokołu wg szkieletu (reguła 11), marker `publikacja:canonical`
+w `<head>` każdej podstrony, tokeny przycisku drugorzędnego dosłownie
+ze `styl.md` (tło przezroczyste, gdy tak mówi umowa), jedną wspólną
+grubość kreski ikon = `styl.md`, `@type` JSON-LD = `LocalBusiness`
+lub jego podtyp ze słownika Schema.org, brak `loading="lazy"` na
+kandydacie LCP oraz `srcset`/`sizes` przy plikach > 1200 px
+(html-css-js.md §7).
 
 Bez Pythona — ta sama lista ręcznie: `grep -n "https\?://" strona/*.html
 strona/css/*.css` (tylko `wa.me`/`schema.org`), `grep -c "data-zrodlo"`,
@@ -166,6 +176,7 @@ nie było ewidentnie połamane.
 | `wiz-wideo-w-sciezce` | dekoracyjne MP4 pobierane przed LCP | brak | tak |
 | `wiz-lcp-dekoracja` | największym malowanym elementem jest dekoracja | LCP = priorytet 1 | tak (gdy zmierzone) |
 | `wiz-sciezka-ciezka` | waga do LCP | ≤ 750 KB | tak (gdy nie z cache) |
+| `wiz-podstrona-ciezka` | zimny transfer pełnej podstrony | suma `transferSize` wszystkich zasobów podstrony **na szerokości 375** (świeże wczytanie, nowy `?v=`): `index.html` < 1 MB; pozostałe podstrony > 1 MB — ostrzeżenie | tak (index, gdy nie z cache) |
 | `wiz-sciezka-z-cache` | pomiar nieważny | — | ostrzeżenie — **powtórz pomiar** |
 | `wiz-brak-etykiet-pary` | składanka bez etykiet stron | 2/2 | ostrzeżenie do czasu wdrożenia etykiet w `tresc.md` |
 
@@ -187,6 +198,21 @@ na telefonie (57%) niż na komputerze (35%)**, bo tam wszystko układa się
 w jedną kolumnę. Mierzyła gęstość tekstu, nie hierarchię.
 
 ## 3. Kontrola OGLĄD — kolejność 4
+
+**Macierz kompletna: każda podstrona × dwie szerokości (375 i 1440)** —
+przy pięciu podstronach to 10 widoków; brak dowolnego widoku ⇒ ogląd
+nie jest `OK` i etap zostaje `w_toku` — pomiary DOM nie zastępują oka.
+Każdy zrzut dopiero po `await document.fonts.ready` **i** po zakończeniu
+animacji reveal (wszystkie `.rv` z klasą `on`, przejścia zakończone —
+odczekaj `--ruch-czas` + opóźnienia) **albo** przy wymuszonym reduced
+motion / wstrzykniętym `* { transition: none !important }` z ręcznym
+`on`. Zrzut, na którym jakikolwiek element ma `opacity < 1`, jest
+nieważny — powtórz go po ustabilizowaniu (próba 2: klatka kontaktu
+zrobiona przed końcem reveal udawała zanik treści). Harness kursu
+egzekwuje tę macierz mechanicznie: przed każdym zrzutem uruchamia się
+sondę `kurs/testy-plugin/sonda-ogladu.js` (jej JSON to sidecar zrzutu),
+a `kurs/testy-plugin/harness-ogladu.py` blokuje ogląd przy brakującym
+widoku i odsyła zrzuty z `opacity < 1` na listę `DO POWTÓRKI`.
 
 Zrzuty 375 i 1440 każdej podstrony **po przewinięciu** (góra, środek,
 dół; ekran po ekranie przy dłuższych). Patrz na: hierarchię (nagłówek
@@ -218,11 +244,19 @@ krytycznej, mapowanie `description` w JSON-LD, sekcja formularza bez
 nagłówka i milcząca zasada „dosłowność tekstu wygrywa". Żadnego nie
 zgłoszono, bo pętla weryfikacji sprawdza wynik wobec umów i nigdy nie
 pyta, czy reguła, którą właśnie wykonano, jest sensowna. Wpis pusty
-(„nic do zgłoszenia") też jest wynikiem — ale ma być świadomy. **Limit 3 pełne pętle**
+(„nic do zgłoszenia") też jest wynikiem — ale ma być świadomy.
+Trzy liczniki (definicje wiążące, te same w protokole i harnessie —
+format-strona.md reguła 13): **lint pass** = jedno uruchomienie
+`sprawdz-strone.py` (albo jedna pełna lista ręczna §1); **klaster
+korekt** = nieprzerwana sekwencja poprawek plików między dwoma lintami;
+**pełna pętla** = komplet: lint (§1) + pomiar (§2, §2a) + ogląd (§3).
+**Limit 3 pełne pętle**
 — potem `budowa: w_toku` z jawną listą w `## Otwarte` (co nie przeszło,
 co `NIE ZMIERZONO`) i jednym operacyjnym krokiem; nigdy `zakończony`
-„na słowo", nigdy pętla w nieskończoność. Liczbę pętli i listę poprawek
-zapisz pod tabelą (`Pętle: 2 (poprawki: …)`).
+„na słowo", nigdy pętla w nieskończoność. Wszystkie trzy liczby i listę
+poprawek zapisz pod tabelą (`Pętle: 2 (linty: 3, klastry korekt: 2;
+poprawki: …)`) — próba 2 zapisała „Pętle: 2" przy sześciu
+uruchomieniach lintu, bo definicji nie było.
 
 Kursant widzi Twoje zdania między wywołaniami — w trakcie pętli tylko
 dokładne zdanie z zamkniętej listy w SKILL.md („sprawdzam ją na telefonie i komputerze") albo

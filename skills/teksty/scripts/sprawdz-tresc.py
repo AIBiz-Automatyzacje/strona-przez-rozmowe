@@ -3,14 +3,17 @@
 
 Użycie (z korzenia projektu):
   python3 .claude/skills/teksty/scripts/sprawdz-tresc.py \\
-      docs/tresc.md docs/styl.md docs/grafiki/opisy.md
+      docs/tresc.md docs/styl.md docs/grafiki/opisy.md docs/firma.md
 
 Sprawdza to, co da się sprawdzić deterministycznie: komplet części
 strony i ich pól wobec kontraktu styl.md, kompletność wariantów części
 warunkowych, pola formularza, opisy zdjęć wobec ewidencji, unikalność
 tytułów i opisów dla wyszukiwarki, teksty wspólne i jedną formę danych
 kontaktowych, polskie cudzysłowy, powtórzone zdania i mały słownik
-frazesów.
+frazesów. Z czwartą ścieżką (docs/firma.md) dodatkowo: modalność
+obietnic (niepewne twierdzenie źródła nie może stać się gwarancją)
+i fakty cennika (każda kwota z tresc.md musi istnieć w firma.md w tym
+samym kontekście usługi; zakres dopłaty nie może się poszerzyć).
 
 Czego skrypt NIE potrafi i nie udaje, że potrafi: ocenić, czy zdanie
 wynika z faktów, czy „zwykle" jest uzasadnione, czy opis zdjęcia
@@ -1192,8 +1195,238 @@ def sprawdz_frazesy(raport: Raport, tresc: str) -> None:
             raport.ostrzez(f"{opis} — trafienie na „{stem}”.")
 
 
+# ── Modalność obietnic i fakty cennika wobec firma.md (czwarta ścieżka) ──
+# Powód istnienia (próba z 19.08.2026): ostrożne „jak pamiętam — SMS
+# z przypomnieniem" stało się na stronie gwarancją „dostaniesz SMS",
+# a „dopłata do hybrydy" rozrosła się do „dopłaty do stylizacji".
+# Mechanika celowo prosta — dopasowanie rdzeni słów, nie rozumienie
+# zdań: BŁĄD pada tylko tam, gdzie rozjazd jest mechanicznie
+# jednoznaczny; resztę zgłaszają ostrzeżenia do samodzielnej oceny.
+
+NIEPEWNOSC = [
+    "jak pamietam", "o ile pamietam", "o ile dobrze pamietam",
+    "nie pamietam", "chyba", "do potwierdzenia",
+    "nie jestem pewien", "nie jestem pewna", "musze sprawdzic",
+]
+GWARANCJA = re.compile(
+    r"\b(dostanie(?:sz|cie)?|dostana|otrzyma(?:sz|cie|ja)?|gwarantuj\w*|"
+    r"na pewno|z pewnoscia|zawsze)\b"
+)
+# Słowa funkcyjne i generyczne cennika — bez nich każde dwa zdania
+# o cenach wyglądałyby na pokrewne (fałszywe dopasowania kontekstu).
+STOP_KONTEKSTU = {
+    "ktory", "ktora", "ktore", "ktorych", "ktorym",
+    "tego", "temu", "taki", "taka", "takie",
+    "jest", "byla", "bylo", "beda", "bedzie",
+    "przed", "przez", "obok", "oraz", "albo", "tylko", "takze",
+    "jeszcze", "jesli", "kiedy", "gdzie", "ciagu", "mnie",
+    "zwykle", "najczesciej", "czasem", "okolo", "orientacyjnie",
+    "jeden", "jedna", "jedno", "jedne", "jednej", "jednym",
+    "cena", "ceny", "cene", "cenie", "kwota", "kwoty", "kwote",
+    "koszt", "kosztuje", "pozycja", "pozycje",
+    "doplata", "doplaty", "doplate", "doplat",
+    "zloty", "zlote", "zlotych",
+}
+KWOTA_PROSTA = re.compile(r"(?<![\d,.])(" + LICZBA + r")\s*zł", re.IGNORECASE)
+ZAKRES_KWOT = re.compile(
+    r"(?<![\d,.])(" + LICZBA + r")\s*[–—-]\s*(" + LICZBA + r")\s*zł",
+    re.IGNORECASE,
+)
+# Cel dopłaty: słowa po „dopłata do/za …", zanim zacznie się kwota albo
+# kwalifikator („od", „zwykle") — to on niesie ZAKRES dopłaty.
+CEL_DOPLATY = re.compile(
+    r"doplat\w*\s+(?:do|za)\s+"
+    r"((?:(?!od\b|zwykle\b|najczesciej\b|okolo\b)[a-z]+\s*){1,3})"
+)
+
+
+def jednostki_tekstu(tekst: str) -> list[str]:
+    """Skleja zawinięte linie w jednostki: pole listy, akapit, wiersz tabeli.
+
+    Tekst w plikach umów jest zawijany, więc jedno zdanie potrafi zająć
+    trzy linie; wiersz tabeli staje się jedną jednostką (komórki
+    rozdzielone spacją), bo fakty cennika w firma.md żyją też w tabelach.
+    Etykietę pola („treść:", „pozycja 1:") zdejmujemy — to nie treść.
+    """
+    wynik: list[str] = []
+    for linia in tekst.splitlines():
+        czysta = linia.strip()
+        if not czysta or czysta.startswith("#"):
+            wynik.append("")
+            continue
+        if czysta.startswith("|"):
+            komorki = [k.strip() for k in czysta.strip("|").split("|")]
+            if not komorki or set(komorki[0]) <= set("-: "):
+                wynik.append("")
+                continue
+            wynik.append(" ".join(komorki))
+            continue
+        if POLE.match(linia) or re.match(r"^\s*(?:[-*]|\d+[.)])\s+", linia):
+            wynik.append(ETYKIETA.sub("", czysta.lstrip("-*0123456789.) \t")))
+        elif wynik and wynik[-1]:
+            wynik[-1] += " " + czysta
+        else:
+            wynik.append(czysta)
+    return [w for w in wynik if w]
+
+
+def zdania_z_tekstu(tekst: str) -> list[str]:
+    wynik: list[str] = []
+    for jednostka in jednostki_tekstu(tekst):
+        wynik.extend(z.strip() for z in ZDANIE.findall(jednostka))
+        ogon = ZDANIE.sub("", jednostka).strip()
+        if ogon:
+            wynik.append(ogon)
+    return wynik
+
+
+def slowa_znaczace(zdanie: str) -> set[str]:
+    """Rdzenie słów niosących treść: 5 pierwszych znaków po normalizacji.
+
+    Pięć znaków skleja polską odmianę (kanapa/kanapę → „kanap",
+    hybrydy/hybrydowy → „hybry"); słowa funkcyjne, generyczne słowa
+    cennika i gołe liczby odpadają.
+    """
+    wynik: set[str] = set()
+    for slowo in re.findall(r"[a-z0-9]{4,}", bez_ogonkow(zdanie)):
+        if slowo in STOP_KONTEKSTU or slowo.isdigit():
+            continue
+        wynik.add(slowo[:5])
+    return wynik
+
+
+def sprawdz_modalnosc(raport: Raport, tresc: str, firma: str) -> None:
+    """Niepewne twierdzenie firma.md nie może w tresc.md stać się gwarancją.
+
+    Parujemy zdania po wspólnych rdzeniach słów (≥ 2), więc łapiemy tylko
+    gwarancje o TYM SAMYM fakcie — gwarancję bez niepewnego odpowiednika
+    zgłaszają już ostrzeżenia z listy ABSOLUTY.
+    """
+    niepewne: list[tuple[str, str, set[str]]] = []
+    for zdanie in zdania_z_tekstu(firma):
+        niski = bez_ogonkow(zdanie)
+        marker = next((m for m in NIEPEWNOSC if m in niski), None)
+        if marker:
+            niepewne.append((marker, zdanie, slowa_znaczace(zdanie)))
+    if not niepewne:
+        return
+    zgloszone: set[str] = set()
+    for zdanie in zdania_z_tekstu(tresc):
+        dopasowanie = GWARANCJA.search(bez_ogonkow(zdanie))
+        if not dopasowanie:
+            continue
+        tokeny = slowa_znaczace(zdanie)
+        for marker, zrodlo, tokeny_zrodla in niepewne:
+            if len(tokeny & tokeny_zrodla) >= 2 and zdanie[:60] not in zgloszone:
+                zgloszone.add(zdanie[:60])
+                raport.blad(
+                    f"Modalność wzmocniona: „{zdanie[:70]}…” brzmi jak gwarancja "
+                    f"(„{dopasowanie.group(0)}”), a pokrewne twierdzenie w firma.md "
+                    f"jest niepewne („{marker}”: „{zrodlo[:70]}…”). Obietnica nie "
+                    "może być mocniejsza niż źródło — złagodź zdanie albo potwierdź "
+                    "fakt z kursantem."
+                )
+                break
+
+
+def kwoty_ze_zdania(zdanie: str) -> dict[float, str]:
+    """{wartość kanoniczna: zapis} dla kwot „X zł” i zakresów „X–Y zł”."""
+    kanony: dict[float, str] = {}
+    for zapis in KWOTA_PROSTA.findall(zdanie):
+        kanony[float(zapis.replace(",", "."))] = zapis
+    for poczatek, koniec in ZAKRES_KWOT.findall(zdanie):
+        kanony[float(poczatek.replace(",", "."))] = poczatek
+        kanony[float(koniec.replace(",", "."))] = koniec
+    return kanony
+
+
+def cel_doplaty(zdanie: str) -> tuple[set[str], str]:
+    """(rdzenie celu dopłaty, dosłowny zapis) albo (set(), \"\")."""
+    dopasowanie = CEL_DOPLATY.search(bez_ogonkow(zdanie))
+    if not dopasowanie:
+        return set(), ""
+    zapis = dopasowanie.group(1).strip()
+    rdzenie = {
+        s[:5] for s in zapis.split()
+        if len(s) >= 4 and s not in STOP_KONTEKSTU
+    }
+    return rdzenie, zapis
+
+
+def sprawdz_fakty_cennika(raport: Raport, tresc: str, firma: str) -> None:
+    """Kwoty w tresc.md muszą istnieć w firma.md w kontekście tej samej usługi.
+
+    Trzy poziomy: kwota nieobecna w firma.md = BŁĄD (ceny pochodzą
+    wyłącznie z faktów); kwota obecna, ale bez wspólnego słowa kontekstu
+    = OSTRZEŻENIE (heurystyka — może to inna pozycja o tej samej kwocie);
+    rozszerzony cel dopłaty („do hybrydy" → „do stylizacji") = BŁĄD,
+    bo zakres dopłaty jest częścią faktu.
+    """
+    firma_konteksty: dict[float, set[str]] = {}
+    firma_cele: dict[float, set[str]] = {}
+    firma_cele_zapis: dict[float, str] = {}
+    for zdanie in zdania_z_tekstu(firma):
+        kanony = kwoty_ze_zdania(zdanie)
+        if not kanony:
+            continue
+        tokeny = slowa_znaczace(zdanie)
+        cel, zapis_celu = cel_doplaty(zdanie)
+        for kanon in kanony:
+            firma_konteksty.setdefault(kanon, set()).update(tokeny)
+            if cel:
+                firma_cele.setdefault(kanon, set()).update(cel)
+                firma_cele_zapis.setdefault(kanon, zapis_celu)
+    zgloszone: set = set()
+    for zdanie in zdania_z_tekstu(tresc):
+        if "przyklad w polu" in bez_ogonkow(zdanie):
+            continue
+        kanony = kwoty_ze_zdania(zdanie)
+        if not kanony:
+            continue
+        tokeny = slowa_znaczace(zdanie)
+        cel, zapis_celu = cel_doplaty(zdanie)
+        for kanon, zapis in kanony.items():
+            if kanon not in firma_konteksty:
+                if ("brak", kanon) not in zgloszone:
+                    zgloszone.add(("brak", kanon))
+                    raport.blad(
+                        f"Kwota {zapis} zł z tresc.md nie występuje w firma.md — "
+                        "ceny pochodzą wyłącznie z faktów; nowy fakt zapisz "
+                        "najpierw do firma.md (wg zasad wywiadu)."
+                    )
+                continue
+            znane = firma_konteksty[kanon]
+            if tokeny and znane and not (tokeny & znane) \
+                    and ("kontekst", kanon) not in zgloszone:
+                zgloszone.add(("kontekst", kanon))
+                raport.ostrzez(
+                    f"Kwota {zapis} zł stoi w tresc.md w innym kontekście usługi "
+                    f"niż w firma.md („{zdanie[:60]}…”) — jeśli to ta sama pozycja "
+                    "cennika, odrzuć alarm jednym zdaniem; jeśli nie, popraw."
+                )
+            if not cel:
+                continue
+            cele_zrodla = firma_cele.get(kanon, set())
+            klucz = ("doplata", kanon, tuple(sorted(cel)))
+            if cele_zrodla and not (cel & cele_zrodla) and klucz not in zgloszone:
+                zgloszone.add(klucz)
+                raport.blad(
+                    f"Zakres dopłaty rozszerzony przy kwocie {zapis} zł: tresc.md "
+                    f"wiąże dopłatę z „{zapis_celu}”, a firma.md z "
+                    f"„{firma_cele_zapis.get(kanon, '')}” — zakres dopłaty jest "
+                    "częścią faktu; nie wolno go poszerzać."
+                )
+            elif not cele_zrodla and ("cel-bez-zrodla", kanon) not in zgloszone:
+                zgloszone.add(("cel-bez-zrodla", kanon))
+                raport.ostrzez(
+                    f"tresc.md wiąże kwotę {zapis} zł z dopłatą („{zdanie[:60]}…”), "
+                    "a firma.md nie zapisuje zakresu tej dopłaty — potwierdź zakres, "
+                    "zanim trafi na stronę."
+                )
+
+
 def main() -> int:
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         print(__doc__)
         return 2
     tresc = czytaj(sys.argv[1])
@@ -1208,6 +1441,23 @@ def main() -> int:
         raport.ostrzez(
             f"Brak ewidencji zdjęć ({sys.argv[3]}) — NIE sprawdzam zgód ani "
             "statusów materiałów. Poprawne tylko wtedy, gdy firma nie ma zdjęć."
+        )
+    # Źródło faktów: bez niego kontrola modalności i cennika nie działa —
+    # milczenie byłoby gorsze, więc mówimy o tym wprost.
+    firma = ""
+    if len(sys.argv) == 5:
+        if Path(sys.argv[4]).is_file():
+            firma = czytaj(sys.argv[4])
+        else:
+            raport.ostrzez(
+                f"Brak pliku firma.md ({sys.argv[4]}) — NIE sprawdzam modalności "
+                "obietnic ani pokrycia cen w źródle faktów. Popraw ścieżkę "
+                "wywołania."
+            )
+    else:
+        raport.ostrzez(
+            "Wywołanie bez czwartej ścieżki (docs/firma.md) — NIE sprawdzam "
+            "modalności obietnic ani pokrycia cen w źródle faktów."
         )
 
     wspolne = sprawdz_teksty_wspolne(raport, tresc)
@@ -1225,6 +1475,9 @@ def main() -> int:
     sprawdz_spojnosc_cen(raport, tresc)
     sprawdz_absoluty(raport, tresc)
     sprawdz_frazesy(raport, tresc)
+    if firma:
+        sprawdz_modalnosc(raport, tresc, firma)
+        sprawdz_fakty_cennika(raport, tresc, firma)
     return raport.wypisz()
 
 

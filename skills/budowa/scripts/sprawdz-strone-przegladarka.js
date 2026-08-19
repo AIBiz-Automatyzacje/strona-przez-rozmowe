@@ -1,4 +1,4 @@
-// Sonda strony — kurs „strona przez rozmowę", krok budowy (i skill „sprawdź").
+// Sonda strony — kurs „strona przez rozmowę", krok budowy.
 // Uruchamiana W KONTEKŚCIE STRONY narzędziem przeglądarki (javascript_tool /
 // Playwright evaluate) po ustawieniu viewportu przez sterownik. Zwraca JSON
 // z pomiarami DOM; nie zmienia strony trwale (test klasy `js` przywraca stan).
@@ -350,6 +350,24 @@
     else if (bajty > 750000) problem('wiz-sciezka-ciezka', `do LCP pobrano ok. ${Math.round(bajty / 1024)} KB (limit 750 KB) — dekoracja konkuruje o pasmo z dowodem`, wiz.sciezkaKrytyczna);
     const mp4PrzedLcp = doLcp.filter(z => /\.mp4(\?|$)/i.test(z.name));
     if (mp4PrzedLcp.length) problem('wiz-wideo-w-sciezce', 'dekoracyjne wideo zaczęło się pobierać przed LCP — preload="none" nie chroni, jeśli play() woła się od razu (SKILL.md reguła 5)', { pliki: mp4PrzedLcp.map(z => z.name.split('/').pop()) });
+
+    // wiz-08a zimny transfer PEŁNEJ podstrony (weryfikacja.md §2a): na szerokości
+    // 375 suma transferSize wszystkich zasobów + dokumentu; index.html < 1 MB
+    // blokuje, pozostałe podstrony > 1 MB — ostrzeżenie; pomiar z cache nieważny
+    // jak wiz-sciezka-z-cache (próba 2: pełna strona główna 1,16 MB — 16% nad
+    // celem i żadna bramka tego nie mierzyła).
+    const nawigacja = (performance.getEntriesByType ? performance.getEntriesByType('navigation') : [])[0];
+    const bajtyPelne = zasoby.reduce((a, z) => a + (z.transferSize || z.encodedBodySize || 0), 0) + (nawigacja ? (nawigacja.transferSize || nawigacja.encodedBodySize || 0) : 0);
+    const zCachePelne = zasoby.filter(z => !z.transferSize && z.decodedBodySize).length;
+    const jestIndex = /(?:^|\/)(?:index\.html)?$/.test(location.pathname);
+    wiz.pelnaPodstrona = { zasobow: zasoby.length, bajty: bajtyPelne, limit: 1000000, zCache: zCachePelne, index: jestIndex, szerokosc: innerWidth };
+    if (innerWidth > 0 && innerWidth <= 430) {
+      if (zCachePelne) { if (!zCache) wynik.problemy.push({ kod: 'wiz-sciezka-z-cache', opis: `${zCachePelne} zasobów podstrony pobrano z pamięci podręcznej — waga pełnej podstrony NIE ZMIERZONO. Powtórz ze świeżym ?v=`, ostrzezenie: true }); }
+      else if (bajtyPelne > 1000000) {
+        if (jestIndex) problem('wiz-podstrona-ciezka', `pełna podstrona pobiera na zimno ok. ${Math.round(bajtyPelne / 1024)} KB na telefonie (limit 1 MB dla strony głównej) — telefon pobiera desktopowe piksele`, wiz.pelnaPodstrona);
+        else wynik.problemy.push({ kod: 'wiz-podstrona-ciezka', opis: `podstrona pobiera na zimno ok. ${Math.round(bajtyPelne / 1024)} KB na telefonie (ponad 1 MB) — sprawdź warianty mobilne obrazów`, ostrzezenie: true, ...wiz.pelnaPodstrona });
+      }
+    }
 
     // wiz-09 mikroetykiety składanek (ostrzeżenie do czasu wdrożenia umowy tekstów)
     const skladanki = [...document.querySelectorAll('figure [data-typ-zasobu="dowod"]')];

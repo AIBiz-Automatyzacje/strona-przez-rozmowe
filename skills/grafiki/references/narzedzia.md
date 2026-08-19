@@ -130,8 +130,13 @@ Twarda reguła nadmiaru: **żaden raster nie może być szerszy niż 2,5×
 największego rozmiaru, w jakim jest renderowany** (wymiary bierz ze
 `styl.md`, nie z oglądu). Wyjątek — i tylko on — przysługuje zdjęciom
 w roli **dowodu**: tam czytelność plam jest ważniejsza niż bajty, a
-wyjątek zapisuje się jawnie w manifeście. Logo i dekoracja z wyjątku
-nie korzystają nigdy.
+wyjątek istnieje wyłącznie jako wiersz sekcji `## Wyjątki` manifestu
+(ID wyniku, reguła, zmierzona wartość, uzasadnienie —
+format-grafiki.md); adnotacja w uwadze mapy wyjątkiem nie jest.
+Logo i dekoracja z wyjątku wagowego i nadmiaru nie korzystają nigdy;
+logo za małe (naturalny wymiar poniżej 2× renderu z kolumny `Render px`)
+to błąd, chyba że większy oryginał po prostu nie istnieje — wtedy
+jawny wiersz `logo-2x` w `## Wyjątki`.
 
 **Proporcja slotu jest wiążąca.** `styl.md` zapisuje proporcję każdego
 slotu; rozjazd większy niż 5% wobec proporcji pliku zgłaszasz **zanim**
@@ -148,16 +153,32 @@ uzasadnienia jest błędem umowy do zgłoszenia.
 Reguły: nigdy nie powiększaj pikseli treści (869 px zostaje 869 px przy
 celu 900); przezroczyste kwadratowe płótno favicony może być większe od
 treści, bo nie zmienia jej pikseli. Składanki
-przed/po **w całości**; jeden rozmiar per rola (bez `srcset`); ten sam
+przed/po **w całości**; jeden rozmiar per rola — jedyny wyjątek to
+wariant mobilny (akapit niżej); ten sam
 plik w dwóch rolach o różnych wymiarach = dwa wyniki i dwa rekordy —
 wyjątek: gdy dłuższy bok źródła ≤ mniejszy z celów, oba wyniki byłyby
 identyczne (bez powiększania), więc powstaje **jeden** wynik z `max-long`
 większego slotu i obsadza oba sloty w mapie (Uwaga dla budowy: „ten sam
 wynik, źródło mniejsze od obu celów").
-Przekroczenie wagi **dowodu** to ostrzeżenie w kontroli 3 — czytelność
-plam jest ważniejsza niż 50 KB. Przekroczenie limitu **logo, dekoracji,
-postera i wideo automatycznego blokuje**: te pliki nie niosą dowodu,
-a odbierają pasmo temu, który go niesie.
+
+**Wariant mobilny (obrazy responsywne).** Wynik o szerokości ponad
+1200 px użyty w treści strony (slot inny niż `layout-*` i wideo)
+dostaje drugi przebieg wrappera na **tym samym źródle**:
+`--max-long 800`, wynik `<nazwa bazowa>-mobil.<roz>` (np. `hero.jpg` →
+`hero-mobil.jpg`), osobny rekord audytu i osobny wiersz `## Pliki`
+z tą samą wartością `Slot bazowy` co plik bazowy oraz `Wariant` =
+`mobilny` (format-grafiki.md, reguła 7). Budowa z tej pary składa
+`srcset`/`sizes`, żeby telefon nie pobierał desktopowych pikseli
+(próba 2: pełna strona główna 1,16 MB na szerokości 375). Plik ponad
+1200 px w treści bez wiersza wariantu zatrzymuje budowę
+(`nieaktualne: grafiki`).
+Przekroczenie wagi **dowodu** blokuje kontrolę 3, dopóki manifest nie ma
+wiersza `waga` w `## Wyjątki` z aktualną wagą i uzasadnieniem — dopiero
+z wierszem zostaje ostrzeżenie (czytelność plam bywa ważniejsza niż
+50 KB, ale tę decyzję się zapisuje, nie zakłada). Przekroczenie limitu
+**logo, dekoracji, postera i wideo automatycznego blokuje** bez drogi
+wyjątku: te pliki nie niosą dowodu, a odbierają pasmo temu, który go
+niesie.
 
 Favicon z logo: wyznacz jeden `--crop` do samego znaku (wartości z oglądu
 i wymiarów logo), a następnie uruchom trzy osobne przebiegi
@@ -236,13 +257,19 @@ Bez Pythona — ta sama lista ręcznie, z rekordów audytu, listingu
 3. każdy slot z unii styl.md (tabele sekcji + `## Zdjęcia` + `## Logo`
    + `## Ruch` + rozstrzygnięcia układowe) ma dokładnie jeden wiersz mapy:
    wynik albo `— (bez obrazu)` z powodem; brak duplikatów slot/kolejność;
+   ID slotów to konkretne nazwy ze styl.md — zakres (`galeria-1…N`)
+   rozpisany na numery, nie wklejony dosłownie;
 4. wymiary wyrenderowanej treści ≤ oryginał; większe może być tylko
    przezroczyste płótno zapisane w audycie; magic bytes = rozszerzenie;
-   wagi wg tabeli
-   (ostrzeżenie); favicon 32/180/512 jako trzy wiersze; logo i favicony
-   przechodzą `--require-alpha`; wiersz `## Wideo` (dodatek W): wymiary,
-   czas, waga i brak dźwięku z `sprawdz-wideo-macos.js` (kie.md), nie
-   z pamięci;
+   wagi wg tabeli — przekroczenie bez wiersza w `## Wyjątki` blokuje;
+   wynik nie schodzi poniżej minimalnego boku z zamówienia styl.md
+   (`≥ N px`); wynik ponad 1200 px w treści ma wiersz wariantu
+   mobilnego ze wspólnym `Slot bazowy` (format-grafiki.md, reguła 7);
+   logo ≥ 2× rozmiaru renderowanego; format favicony =
+   zamówienie styl.md; favicon 32/180/512 jako trzy wiersze; logo
+   i favicony przechodzą `--require-alpha`; wiersz `## Wideo`
+   (dodatek W): wymiary, czas, waga i brak dźwięku
+   z `sprawdz-wideo-macos.js` (kie.md), nie z pamięci;
 5. operacje w `## Operacje` = dosłownie z rekordów; tylko słownik;
 6. każdy wynik ma `Alt-klucz` istniejący w tabeli zdjęć tresc.md —
    brak dozwolony **tylko** razem z `nieaktualne: tresc` (nowy materiał);

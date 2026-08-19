@@ -35,8 +35,12 @@ jeszcze raz" — albo nic. Żadnych innych zdań postępu: nie „bramka
 przechodzi", nie „teraz umowy: styl.md…", nie „podmieniam hashe", nie
 „zapisuję protokół" (próba 1: cztery takie zdania wyciekły do kursanta —
 każde jest twardą porażką). Nie relacjonuj, co czytasz ani co przechodzi
-kontrolę. **Nie pisz notatek dla siebie** ani po angielsku — plany
-i wnioski zostają w myśleniu.
+kontrolę. Lista jest kontrolowana automatycznie: harness kursu
+(`kurs/testy-plugin/kontrola-komunikatow.py`) porównuje każde zdanie
+widoczne między wywołaniami narzędzi **literalnie** z tą listą —
+parafraza, sklejka z raportem kontroli albo zdanie o umowach obleją
+test (próba 2: dwa takie zdania). **Nie pisz notatek dla siebie** ani
+po angielsku — plany i wnioski zostają w myśleniu.
 
 Budowa jest **automatem bez rozmowy merytorycznej**: nie pyta, który
 plik, jaki kolor, jaki tekst, czy pokazać — wszystko stoi w plikach.
@@ -134,7 +138,7 @@ generator), `assets/fonty/` (8 rodzin). Ścieżka skilla = `{baseDir}`.
    Brak plików fontów ⇒ `w_toku`, nie „zapas systemowy".
 4. **Zbuduj → zwaliduj → zmierz → obejrzyj → popraw, zanim zobaczy
    kursant.** Własny podgląd, cztery szerokości, zrzuty kolejnych ekranów,
-   limit 3 pętle (weryfikacja.md).
+   limit 3 pełne pętle (weryfikacja.md).
 5. **Ruch i wideo pod kontrolą użytkownika — i poza ścieżką krytyczną.**
    Wejścia sekcji raz, tokeny ruchu ze `styl.md`, ukrywanie tylko pod
    `.js`; wideo `muted loop playsinline preload="none"` + poster
@@ -240,7 +244,10 @@ przerwana sesja wznawia się z pliku, nie z pamięci.
    właściciel, waga, hash; `img/` = `grafiki` z hashem `## Operacje`,
    MP4 z `shasum`), `## Mapa sekcji`, `## Teksty interfejsu` (**każdy**
    klucz `ui:` użyty w HTML i w `$DANE`), `## Fonty`, `## Ikony`,
-   `## Dla publikacji`, `## Otwarte`. Hashe i wagi licz poleceniami
+   `## Rozliczenie kompletności` (każdy slot grafik i każde wymaganie
+   wizualne `styl.md`: użycie albo jawne zastrzeżenie z powodem —
+   format-strona.md reguła 12), `## Dla publikacji`, `## Otwarte`.
+   Hashe i wagi licz poleceniami
    z weryfikacja.md §0 (spis `img/` wg format-strona.md reguła 3),
    nie z pamięci. Write całości, nigdy doklejanie.
 
@@ -294,14 +301,20 @@ zrzutów `w_toku` + jedno zdanie o otwarcie panelu. Przed pomiarem
    Wyjątki własne budowy (`wiz-priorytet-*`, `wiz-wideo-w-sciezce`)
    naprawiasz w miejscu jak błąd wykonania; `wiz-nadmiar-rozdzielczosci`
    wraca tak samo do kroku grafik (`nieaktualne: grafiki`).
-4. **OGLĄD**: zrzuty kolejnych ekranów 375 i 1440 każdej podstrony —
-   hierarchia, odstępy, składanki w całości, logo ostre, ilustracja bez
-   rozciągnięcia, brak „ciasno". Ogląd **nie zastępuje** bramek ani
-   odwrotnie: liczba wykrywa płaskość, oko wykrywa brzydotę.
+4. **OGLĄD**: zrzuty kolejnych ekranów 375 i 1440 **każdej podstrony**
+   (pełna macierz, po `fonts.ready` i po zakończeniu reveal —
+   weryfikacja.md §3) — hierarchia, odstępy, składanki w całości, logo
+   ostre, ilustracja bez rozciągnięcia, brak „ciasno". Ogląd **nie
+   zastępuje** bramek ani odwrotnie: liczba wykrywa płaskość, oko
+   wykrywa brzydotę.
 
 Każda poprawka cofa do 1 (nowe `?v=`, hashe w `## Pliki`). Wynik pętli
 → `## Weryfikacja` (`OK | BŁĄD | NIE ZMIERZONO`, wartości per szerokość).
-Limit 3 pętle → `budowa: w_toku` z jawną listą w `## Otwarte`.
+Limit 3 **pełne pętle** (pełna pętla = lint + pomiar DOM + ogląd; samo
+uruchomienie lintu to *lint pass*, nieprzerwana sekwencja poprawek
+między lintami to *klaster korekt*; protokół zapisuje wszystkie trzy
+liczby — format-strona.md reguła 13) → `budowa: w_toku` z jawną listą
+w `## Otwarte`.
 
 **Warunek zakończenia kroku** — wszystkie trzy naraz, nie dwa z trzech:
 lint 0 błędów **oraz** bramki blokujące (twarde i `wiz-*`) zaliczone

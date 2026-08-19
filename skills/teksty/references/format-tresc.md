@@ -56,7 +56,9 @@ dosłownie wszędzie indziej.
 - telefon: …               ← zapis widoczny dla człowieka
 - teren: …                 ← krótka forma do nagłówków i stopki
 - godziny: …
-- e-mail: …                ← tylko gdy potwierdzony; inaczej: „—”
+- e-mail: …                ← publiczny e-mail z sekcji „Kontakt
+                             i umawianie" firma.md, tylko gdy tam
+                             potwierdzony; inaczej: „—”
 - profile: …               ← adresy wizytówki/profilu, gdy potwierdzone;
                              inaczej „—” (bez zgadywania adresów)
 - stopka: …                ← zdanie/linia stopki wg wymagań styl.md

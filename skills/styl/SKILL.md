@@ -40,6 +40,17 @@ FORMĘ zapisu — nie powielaj jego decyzji.
 **Nie czytasz `docs/dane-formalne.md`** — dane rejestrowe nie są
 potrzebne do designu (minimalizacja danych).
 
+**Pliki `.md` (`docs/styl.md`, `docs/status.md`, `docs/firma.md`,
+`docs/grafiki/opisy.md`) zapisujesz i zmieniasz WYŁĄCZNIE narzędziami
+Edit / Write** — nigdy przez Bash (`python3 -`, `perl -i`, `sed -i`,
+`cat >>`, heredoc, przekierowania powłoki), w żadnej fazie; „zapis
+atomowy" `.md` = Write całej treści w jednym wywołaniu (nigdy doklejanie
+kawałkami). Powód: `python3` na czystym macOS to zaślepka otwierająca
+okno instalacji, a doklejanie tekstem psuje tabele. Zakaz egzekwuje
+hook pluginu (PreToolUse na Bash) — zablokowana komenda to sygnał,
+żeby wrócić do Edit/Write, nie szukać obejścia. Bash służy do
+uruchamiania skryptów skilla (np. `kontrast.py`).
+
 ## Zanim zaczniesz — bramka (`docs/status.md`)
 
 Sprawdź w tej kolejności. Gdy pasuje kilka warunków naraz: najpierw
@@ -189,9 +200,18 @@ sekcje, wartości konkretne + jedno zdanie uzasadnienia przy każdej.
 Warsztat:
 
 - **Kolory:** paleta od logo (gdy jest) albo z odcisku firmy (gdy nie
-  ma). Wykluczenia kursanta święte. Kontrasty licz WYŁĄCZNIE skryptem:
-  `python3 scripts/kontrast.py "#pierwszy_plan" "#tło" …` (ścieżka
-  względem folderu tego skilla) — **nigdy z głowy**. Tabela par: tekst,
+  ma). Wykluczenia kursanta święte. Kontrasty licz WYŁĄCZNIE skryptem —
+  **nigdy z głowy**: pojedyncze pary
+  `python3 scripts/kontrast.py "#pierwszy_plan" "#tło" …`, a komplet do
+  pliku trybem pełnej macierzy
+  `python3 scripts/kontrast.py --macierz <plik-tokenów>` (ścieżki
+  względem folderu tego skilla; format pliku tokenów w nagłówku
+  skryptu). Macierz liczy wszystkie pary tekst/tło i stany (najechanie,
+  fokus, obrysy) na KAŻDYM tle naraz, a jej wynik — z nagłówkiem
+  data + hash tokenów — wklejasz do styl.md w komplecie. **Zmiana
+  dowolnego tokenu unieważnia całą macierz: przelicz i wymień komplet,
+  nigdy nie doliczaj pojedynczej pary** (audyt 19.08.2026: po zmianie
+  beżu w pliku zostały cztery stare wyniki). Tabela par: tekst,
   tekst pomocniczy, linki, przycisk główny (+ najechanie i fokus),
   obramowania pól. Linki w tekście zawsze z podkreśleniem — kolor nie
   może być jedynym wyróżnikiem (WCAG 1.4.1; akcent od tekstu różni się
@@ -204,7 +224,11 @@ Warsztat:
   wersja całej witryny); pojedyncza ciemna sekcja — na przykład
   finałowe CTA — jest dozwolona i bywa jedynym sposobem, żeby strona
   miała domknięcie. Przy takiej sekcji przelicz kontrasty wszystkich
-  tekstów, obrysów i stanów na nowym tle.
+  tekstów, obrysów i stanów na nowym tle — i daj jej **osobny, jasny
+  token fokusa**: fokus musi mieć ≥ 3:1 na każdym tle strony
+  (WCAG 1.4.11), a skrypt w trybie macierzy zgłasza BŁĄD dla tła bez
+  tokenu fokusa z progiem (audyt 19.08.2026: fokus akcentowy na
+  ciemnej sekcji miał 2,34:1).
 - **Typografia:** konkretna rodzina i wagi z
   [references/manifest-zasobow.md](references/manifest-zasobow.md) —
   wybierasz TYLKO stamtąd. Baza 16 px, także pola formularza; oficjalne
@@ -287,14 +311,18 @@ Warsztat:
   Domknij też rozstrzygnięcia układowe, które inaczej zgadywałaby
   budowa: zachowanie nagłówka i menu na telefonie, forma FAQ,
   kompozycja sekcji otwarcia, wygląd przycisku drugorzędnego, kolumny
-  galerii, potwierdzenie formularza, prezentacja terenu, favicon,
-  treść stopki. Skala tekstu MUSI obejmować największy nagłówek (żaden
+  galerii, potwierdzenie formularza, prezentacja terenu, favicon
+  (zamówienie z JEDNOZNACZNYM formatem pliku — styl jest właścicielem
+  formatu; grafiki dostarczają dokładnie ten format albo jawny wyjątek
+  z powodem i zamiennikiem), treść stopki. Skala tekstu MUSI obejmować największy nagłówek (żaden
   rozmiar poza skalą). Tytuły i opisy meta → zapisz jako handoff do
   kroku tekstów.
-- **Ikony:** własne SVG liniowe rysowane pod projekt (spójna grubość
-  kreski, kolory z palety) — standard; awaryjnie biblioteka
-  z manifestu. Emoji — nigdy. Generowanie AI nie służy ikonom
-  interfejsu. Wskaż wykonawcę ikon (zwykle: krok budowy, inline SVG).
+- **Ikony:** własne SVG liniowe rysowane pod projekt (kolory z palety;
+  grubość kreski zapisana jako TOKEN, np. `1,75 px` — budowa przenosi
+  go 1:1 do `stroke-width`, bez tokenu inline SVG kończy z domyślnym
+  2 px) — standard; awaryjnie biblioteka z manifestu. Emoji — nigdy.
+  Generowanie AI nie służy ikonom interfejsu. Wskaż wykonawcę ikon
+  (zwykle: krok budowy, inline SVG).
 - **Ruch:** poziom (spokojny/wyrazisty) z odcisku firmy; narzędzie
   z drabinki CSS + obserwator widoczności → AOS → GSAP (z manifestu,
   vendorowane lokalnie). Tokeny w „Dla budowy": czas, dystans, easing,
@@ -359,8 +387,10 @@ ktokolwiek pyta „a czy to w ogóle robi wrażenie?".
 
 1. Zmiana w poleceniu („zmień akcent na zielony") → wykonaj: najpierw
    sprawdź `## Czego nie robimy` (kolizja z ustaleniem → jedno
-   dopytanie zamiast cichej zmiany), przelicz kontrasty skryptem,
-   zaktualizuj wartości I uzasadnienia. Bez konkretu → streść kierunek
+   dopytanie zamiast cichej zmiany), przelicz PEŁNĄ macierz kontrastów
+   skryptem (`--macierz`) i wymień w styl.md komplet wyników z nowym
+   hashem — nigdy pojedynczą parę, zaktualizuj wartości
+   I uzasadnienia. Bez konkretu → streść kierunek
    w 3 zdaniach, spytaj, co zmieniamy.
 2. Zmiany w `## Układ i rytm` (dodanie/usunięcie sekcji) → klikane
    potwierdzenie kursanta — struktura jest jego decyzją, także przy

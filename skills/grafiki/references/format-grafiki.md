@@ -26,7 +26,12 @@ wybiera pliki wyłącznie z tego manifestu i nigdy z `docs/grafiki/`.*
 1. Każdy slot obrazu lub wideo z unii: tabel sekcji `styl.md`, `## Zdjęcia`,
    `## Logo`, `## Ruch` i rozstrzygnięć układowych ma dokładnie jeden
    wiersz w `## Mapa użycia`: ID obrazu, `wideo:<slot>`, zapas albo
-   `— (bez obrazu)` z powodem.
+   `— (bez obrazu)` z powodem. Nazwy slotów w mapie są **konkretne**
+   i pochodzą z wiążącej mapy slotów `styl.md` (`### Zlecenia plikowe
+   dla grafik`): zakres w rodzaju `mozaika-2…4` albo `galeria-1…N`
+   rozpisuje się na kolejne numery (`mozaika-2`, `mozaika-3`,
+   `mozaika-4`), nigdy nie wkleja dosłownie; ID spoza zleceń — poza
+   slotami `layout-*` i wideo — jest błędem lintu.
 2. Jeden wiersz `## Pliki` opisuje dokładnie jeden plik wynikowy. Trzy
    favicony to trzy wiersze. Jeden plik źródłowy użyty w dwóch rolach
    o różnych wymiarach daje dwa wyniki i dwa rekordy audytu; gdy jednak
@@ -43,8 +48,16 @@ wybiera pliki wyłącznie z tego manifestu i nigdy z `docs/grafiki/`.*
    nie jest wielokrotnie większy niż jego miejsce na stronie. Budżet wagi
    zależy od **roli** pliku, nie od jego formatu: logo ≤ 40 KB, dekoracja
    rastrowa ≤ 150 KB, kandydat LCP i poster ≤ 200 KB, wideo odtwarzane
-   automatycznie ≤ 1 MB. Wyjątek jakościowy przysługuje wyłącznie
-   zdjęciom w roli **dowodu** i zapisuje się go jawnie.
+   automatycznie ≤ 1 MB. Wymiary i wagę rozlicza się z pliku
+   **wynikowego**, nie z materiału wejściowego: wynik poniżej
+   minimalnego boku zamówionego w `styl.md` (`≥ N px`) jest błędem,
+   a logo musi mieć naturalny wymiar ≥ 2× rozmiaru renderowanego
+   (kolumna `Render px`) — mniejszego znaku nie ratuje ekran Retina.
+   Wyjątek jakościowy przysługuje wyłącznie zdjęciom w rolach
+   dowodowych (dowód, kandydat LCP) — poza regułami `format`
+   i `logo-2x`, które dotyczą favicony i logo — i istnieje **tylko**
+   jako wiersz sekcji `## Wyjątki`; adnotacja w „Uwadze dla budowy”
+   wyjątkiem nie jest i lint jej nie honoruje.
 4. Obróbkę wolno wykonać wyłącznie dostarczonym wrapperem
    `obrobka-macos.js` albo `obrobka-windows.ps1`. Rekord JSON zawiera
    SHA-256 wejścia i wyjścia, parametry, wersję narzędzia oraz wynik
@@ -58,6 +71,18 @@ wybiera pliki wyłącznie z tego manifestu i nigdy z `docs/grafiki/`.*
 6. AI nigdy nie zajmuje roli `realizacja`, `przed-po`, `dowód`, `galeria
    realizacji` ani postera sugerującego realną usługę. Pochodzenie jest
    jawne per plik.
+7. **Wariant mobilny.** Wynik o szerokości ponad 1200 px użyty w treści
+   strony (slot z `## Mapa użycia` inny niż `layout-*` i wideo) ma
+   dodatkowo wariant mobilny: osobny wiersz `## Pliki` z **tą samą
+   wartością `Slot bazowy`** co plik bazowy — po wspólnym `Slot bazowy`
+   budowa rozpoznaje parę i składa `srcset`/`sizes` (html-css-js.md §7).
+   `ID wyniku` = `<ID bazowe>-mobil`, `Wariant` = `mobilny`, plik
+   wynikowy z przyrostkiem `-mobil` (np. `hero.jpg` → `hero-mobil.jpg`),
+   szerokość 800 px (te same proporcje, to samo źródło, ten sam klucz
+   altu i pochodzenie). Wariant powstaje wrapperem jak każdy wynik
+   (reguła 4) i ma własny wiersz `## Operacje` oraz rekord audytu.
+   Plik ponad 1200 px w treści bez wiersza wariantu zatrzyma budowę
+   (`nieaktualne: grafiki`).
 
 ## Szkielet
 
@@ -120,6 +145,22 @@ opisywany jako brak jakości ani nieukończenie.]
 | Plik źródłowy | Aktualny status (`opisy.md`) | Powód | Źródło decyzji |
 |---|---|---|---|
 | sprzet-lokal.jpg | nie używać | obca nazwa i numer na koszulce | decyzja właściciela 16.08, uzgodniona w opisy.md |
+
+## Wyjątki
+
+Jedyne miejsce, w którym odstępstwo od budżetu albo zamówienia istnieje.
+Reguły (słownik zamknięty): `waga` (budżet wagi; tylko rola dowodu/LCP),
+`wymiar` (wynik poniżej minimalnego boku z zamówienia `styl.md`),
+`nadmiar` (plik ponad 2,5× szerszy niż render; tylko rola dowodu/LCP),
+`format` (format inny niż zamówiony w `styl.md`; Wartość nazywa
+zamówienie i zamiennik), `logo-2x` (logo poniżej 2× rozmiaru
+renderowanego). „Wartość” cytuje aktualny pomiar — lint porównuje ją
+z plikiem i nieaktualny wpis blokuje; „Uzasadnienie” mówi, dlaczego
+odstępstwo służy stronie. Bez wiersza przekroczenie jest błędem.
+
+| ID wyniku | Reguła | Wartość | Uzasadnienie |
+|---|---|---|---|
+<!-- bez wiersza, jeśli nie ma wyjątków -->
 
 ## Wygenerowane
 
@@ -232,6 +273,11 @@ tekstu operacji nie przechodzi kontroli.
   rozszerzeniem. WebP może być wejściem na sprawdzonym macOS; HEIC wolno
   najpierw spróbować lokalnie, ale sonda go nie potwierdziła. Żaden z nich
   nie jest formatem wyniku.
+- Format favicony zamawia `styl.md` i jest właścicielem tej decyzji.
+  Grafiki dostarczają dokładnie zamówiony format; gdy to niewykonalne
+  (np. SVG — poza słownikiem operacji wrappera), zapisują wyjątek
+  `format` z powodem i zamiennikiem, a lint porównuje wynik
+  z zamówieniem.
 
 ## Statusy
 

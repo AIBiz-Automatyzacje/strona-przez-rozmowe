@@ -20,6 +20,7 @@ także „ładniejszych" podpisów, nagłówków sekcji, tekstów zastępczych.
 | `ui:menu-otworz` | Menu | przycisk menu na telefonie, stan zamknięty |
 | `ui:menu-zamknij` | Zamknij menu | ten sam przycisk po otwarciu (JS podmienia tekst **i** `data-zrodlo`) |
 | `ui:nav-<rdzeń>` | nazwa podstrony **dosłownie ze `styl.md`** (linia „Nawigacja:" albo nagłówek `###` podstrony) | odnośniki nawigacji i stopki; rdzeń: `index.html` → `glowna`, inne → nazwa pliku bez `.html` (`uslugi`, `efekty`, `kontakt`) |
+| `ui:naglowek-cta` | tekst przycisku **dosłownie z cudzysłowu** w opisie nagłówka w rozstrzygnięciach układowych `styl.md` (próba 2: „Zapisz się") | przycisk CTA w nagłówku strony — tylko gdy `styl.md` go zamawia; cel (`href`) rozwiązuj wg §6; brak zamówienia w `styl.md` = brak przycisku |
 | `ui:pasek-zadzwon` | Zadzwoń | dolny pasek (telefon); tekst **dosłownie z cudzysłowu** w rozstrzygnięciach układowych `styl.md` (łącznie z nawiasem, jeśli stoi w cudzysłowie); gdy `styl.md` nie podaje — „Zadzwoń" |
 | `ui:pasek-napisz` | Napisz (WhatsApp) | dolny pasek (WhatsApp / e-mail / formularz — wg `styl.md`); tekst dosłownie z cudzysłowu w `styl.md` (u Pawła „Napisz (WhatsApp)"); gdy `styl.md` nie podaje — „Napisz" |
 | `ui:wideo-pauza` | Zatrzymaj animację | przycisk przy wideo, gdy gra |
@@ -31,6 +32,17 @@ także „ładniejszych" podpisów, nagłówków sekcji, tekstów zastępczych.
 | `ui:php-tytul-wyslano` | Wiadomość wysłana | `<title>` strony odpowiedzi HTML `wyslij.php` |
 | `ui:php-tytul-blad` | Nie udało się wysłać | j.w., stan „błąd" |
 | `ui:php-powrot` | Wróć na stronę | link powrotny na stronie odpowiedzi HTML |
+
+**Konflikt kontraktów — `styl.md` wymaga elementu, inwentarz nie ma
+klucza**: budowa nie pomija elementu po cichu i nie wymyśla klucza.
+Tekst merytoryczny (opis, nagłówek, obietnica), którego brakuje
+w `tresc.md` → rozjazd umów: `nieaktualne: tresc`, jedno zdanie, koniec.
+Tekst czysto interfejsowy bez klucza na tej liście → zapisz pozycję
+w `docs/strona.md ## Rozliczenie kompletności` jako `zastrzeżenie`
+z powodem „brak klucza w inwentarzu" i zgłoś w `## Otwarte` —
+rozszerzenie inwentarza to zmiana pluginu, nie decyzja budowy (próba 2:
+CTA nagłówka ze `styl.md` nie miał klucza i zniknął bez śladu — stąd
+`ui:naglowek-cta`).
 
 Atrybuty `aria-label` (nie są węzłami tekstowymi, **nie dostają
 `data-zrodlo`**), pisane po polsku i krótko: `<nav aria-label="Menu
@@ -119,10 +131,11 @@ Reguły wykonania:
 <script>if('IntersectionObserver' in window){document.documentElement.classList.add('js');}</script>
 <link rel="stylesheet" href="css/styl.css?v=XXXXXXXX">
 <script type="application/ld+json">{ …JSON-LD, §8… }</script>               <!-- opcjonalnie -->
+<!-- publikacja:canonical --><!-- /publikacja:canonical -->                 <!-- pusty; publikacja wstawi <link rel="canonical"> po znaniu domeny -->
 </head>
 <body>
 <a class="skip" href="#tresc" data-zrodlo="ui:przewin-do-tresci">Przewiń do treści</a>
-<header class="naglowek"> …logo/nazwa, przycisk menu, <nav aria-label="Menu strony" id="menu">… </header>   <!-- #menu BEZ atrybutu hidden w HTML (widoczne bez JS); chowa je dopiero JS -->
+<header class="naglowek"> …logo/nazwa, przycisk CTA (ui:naglowek-cta — tylko gdy styl.md go zamawia), przycisk menu, <nav aria-label="Menu strony" id="menu">… </header>   <!-- #menu BEZ atrybutu hidden w HTML (widoczne bez JS); chowa je dopiero JS -->
 <main id="tresc">
   <section id="{id ze styl.md}" class="sekcja rv"
            data-archetyp="{archetyp ze styl.md}" data-rola="{usluga|dowod|cena|kontakt|dekoracja}" data-priorytet="{1..N z tabeli rankingu}">
@@ -162,8 +175,10 @@ Reguły: jeden `h1` na podstronę (nagłówek pierwszej sekcji), sekcje `h2`
 (pytania FAQ / pozycje list to nie nagłówki — `<summary>`, `<li>`,
 `<strong>`); **sekcja bez nagłówka w `tresc.md` to `<div>`, nie
 nienazwana `<section>`** — nienazwany landmark jest przystankiem bez
-etykiety przy nawigacji po nagłówkach; brak `<link rel="canonical">`,
-`og:url`, analityki, CDN, zewnętrznych map. Bieżąca podstrona w nawigacji: `aria-current="page"`.
+etykiety przy nawigacji po nagłówkach; canonical: budowa **nie wpisuje**
+`<link rel="canonical">` (domena nieznana) — w `<head>` każdej podstrony
+zostaje pusty marker `publikacja:canonical`, który wypełnia publikacja
+po znaniu domeny; brak `og:url`, analityki, CDN, zewnętrznych map. Bieżąca podstrona w nawigacji: `aria-current="page"`.
 Nagłówek, stopka i pasek to **identyczne bloki** kopiowane do każdej
 podstrony (różni się tylko `aria-current`).
 
@@ -235,7 +250,7 @@ a{color:var(--link);text-decoration:underline}
 /* przyciski: min. 44×44 */
 .przycisk{display:inline-flex;align-items:center;justify-content:center;gap:var(--odstep-8);min-height:44px;min-width:44px;padding:12px 20px;border-radius:var(--promien);font-weight:600;text-decoration:none;border:2px solid var(--akcent);background:var(--akcent);color:var(--przycisk-tekst);cursor:pointer;transition:background var(--ruch-czas) ease-out,color var(--ruch-czas) ease-out}
 .przycisk:hover,.przycisk:active{background:var(--akcent-ciemny);border-color:var(--akcent-ciemny)}
-.przycisk--drugi{background:var(--tlo);color:var(--akcent)}   /* tło strony, nie transparent — na wideo/obrazie przezroczysty przycisk traci kontrast (styl.md: „obrys na jasnym tle”) */
+.przycisk--drugi{background:transparent;color:var(--akcent)}   /* tokeny komponentu 1:1 ze styl.md: tło DOSŁOWNIE z umowy — transparent, gdy umowa mówi „tło przezroczyste” (próba 2); var(--tlo), gdy tak każe albo milczy (próba 1: „obrys na jasnym tle”); przezroczysty przycisk leżący na wideo/obrazie traci kontrast — to konflikt umowy do zgłoszenia, nie powód do cichej podmiany tła */
 .przycisk--drugi:hover,.przycisk--drugi:active{background:var(--akcent);color:var(--przycisk-tekst)}
 .przycisk svg{width:20px;height:20px;flex:none}
 /* nagłówek + menu (nieprzyklejony) */
@@ -390,7 +405,11 @@ Kolejność wiążąca (słownik z `format-tresc.md`):
 Przycisk pierwszy w sekcji = główny (`.przycisk`), kolejne = drugorzędne
 (`.przycisk--drugi`), chyba że `styl.md` mówi inaczej. Ikony obok tekstu
 przycisku (słuchawka przy telefonie, dymek przy WhatsApp) — z `ikony.md`,
-`aria-hidden`.
+`aria-hidden`. Grubość kreski wszystkich ikon inline-SVG = **jedna
+wspólna wartość, dosłownie ze `styl.md`** (`## Grafika i ikony`, np.
+`stroke-width="1.75"`); gdy `styl.md` milczy — 2. Jedna stała w całym
+projekcie: rozjazd choćby jednej ikony to błąd (próba 2: umowa mówiła
+1,75 px, kod wpisał 2).
 
 ## 7. Obrazy, wideo, logo, favicony
 
@@ -403,7 +422,17 @@ przycisku (słuchawka przy telefonie, dymek przy WhatsApp) — z `ikony.md`,
   z `data-priorytet="1"`; **nigdy logo**, nawet jeśli stoi wyżej w DOM.
   Logo z wysokim priorytetem konkuruje o pasmo z materiałem, który ma
   pojawić się pierwszy (18.08.2026: 161 KB logo obok składanki hero).
-  Reszta `loading="lazy" decoding="async"`. Składanka przed/po = jeden
+  Reszta `loading="lazy" decoding="async"`. **Kandydat LCP nigdy nie
+  dostaje `loading="lazy"`** — element z `data-priorytet="1"` ma
+  `fetchpriority="high"` i ładuje się od razu. **Obrazy responsywne**:
+  plik o szerokości > 1200 px użyty w treści dostaje `srcset`/`sizes`
+  z wariantem mobilnym z manifestu grafik (wiersz wariantu w `## Pliki`
+  `grafiki.md`); `sizes` opisuje rzeczywisty układ (np. `(min-width:
+  760px) 50vw, 100vw`). Plik > 1200 px **bez** wariantu mobilnego
+  w manifeście = rozjazd do kroku grafik (`nieaktualne: grafiki`) —
+  telefon nie pobiera desktopowych pikseli (próba 2: pełna strona
+  główna 1,16 MB, wszystkie obrazy w jednym rozmiarze). Składanka
+  przed/po = jeden
   `<img>`, nigdy `object-fit: cover` z kadrem.
   **Slot o innej proporcji niż plik to konflikt umowy, nie zadanie
   implementacyjne**: `styl.md` zapisuje proporcję slotu, `grafiki`
@@ -463,6 +492,10 @@ Tylko z umów: `{"@context":"https://schema.org","@type":
 "{wspolne:teren}","description":"{tresc:index.html#wyszukiwarka.opis}"}`
 — bez adresu (dane formalne nie są czytane), bez `url`, bez
 `openingHoursSpecification` z godzin „orientacyjnych", bez ocen.
+`@type` = `LocalBusiness` **albo jego prawidłowy podtyp z oficjalnego
+słownika Schema.org** (np. `NailSalon`, `HairSalon`, `Plumber`), gdy
+podtyp pasuje do firmy — podtyp nie jest błędem (próba 2: `NailSalon`
+flagowano za sam brak literału); typ spoza słownika = błąd.
 
 **`description` opisuje firmę, nie godziny.** Do 18.08.2026 wzorzec
 mapował tu `{wspolne:godziny}` — znacznik był składniowo poprawny

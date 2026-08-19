@@ -257,7 +257,9 @@ metadane usunięte → zapis atomowy do `strona/img/` + rekord
 kadr do samego znaku → trim → zmniejszenie bez powiększania treści →
 wycentrowanie na przezroczystym płótnie → osobne PNG
 32×32/180×180/512×512 i osobne rekordy.
-Składanki w całości; jeden rozmiar per rola; ten sam plik w dwóch
+Składanki w całości; jeden rozmiar per rola (jedyny wyjątek: wariant
+mobilny `-mobil` dla wyników ponad 1200 px w treści — narzedzia.md §3,
+format-grafiki.md reguła 7); ten sam plik w dwóch
 rolach o różnych wymiarach = dwa wyniki — chyba że źródło nie jest
 większe od mniejszego z celów: wtedy oba wyniki byłyby identyczne, więc
 powstaje jeden (z `max-long` większego slotu) i obsadza oba sloty.

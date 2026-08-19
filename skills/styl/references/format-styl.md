@@ -83,7 +83,7 @@ akcentu na zielony".
 | `## Układ i rytm` | jedna strona/podstrony + tabela sekcji dla głównej I każdej podstrony (id, kolejność, cel, **archetyp**, **forma treści**, źródło, **separator**, warunek/zapasowy plan), reguła powtórzeń, projekt formularza (gdy jest), szerokość treści, skala tekstu, odstępy, zaokrąglenia, cienie, elementy przyklejone |
 | `## Zdjęcia` | jak traktujemy zdjęcia: kadry, maski, filtry, co pokazujemy + zlecenia obróbki dla kroku grafik |
 | `## Logo` | plan użycia logo: warianty na jasne/ciemne tło, minimalny rozmiar, margines ochronny, dopuszczalne modyfikacje, fallback tekstowy |
-| `## Grafika i ikony` | ikony: własne SVG rysowane pod projekt, awaryjnie biblioteka vendorowana; ilustracje/dekoracje: opcjonalnie generowane (Kie.ai); emoji w roli ikon — nigdy |
+| `## Grafika i ikony` | ikony: własne SVG rysowane pod projekt, awaryjnie biblioteka vendorowana; grubość kreski ikon jako token (budowa przenosi 1:1); favicon: zamówienie z jednoznacznym formatem pliku; ilustracje/dekoracje: opcjonalnie generowane (Kie.ai); emoji w roli ikon — nigdy |
 | `## Ruch` | poziom (spokojny/wyrazisty), narzędzie (CSS+IO / AOS / GSAP lokalnie), tokeny ruchu (czas, dystans, easing, opóźnienia), opcjonalna animacja-wideo z przyciskiem pauzy, co się rusza, a co nigdy |
 | `## Czego nie robimy` | jawna lista wykluczeń |
 
@@ -214,6 +214,49 @@ Dla **każdej pary sąsiednich sekcji** zapisz, czym je widać osobno:
 Jeden separator na parę wystarczy; dwa wolno. Przy `tło` liczby bierz
 ze skryptu `kontrast.py`, nigdy z głowy.
 
+### Macierz kontrastów (sekcja `## Kolory`)
+
+Kontrasty liczy wyłącznie skrypt `kontrast.py`; do pliku trafia wynik
+trybu pełnej macierzy (`--macierz`): wszystkie pary tekst/tło oraz
+stany interakcyjne (fokus, najechanie, obrysy) na **każdym** tle
+zdefiniowanym w tokenach. Zasady:
+
+1. **Komplet albo nic.** Zmiana dowolnego tokenu — zwłaszcza tła —
+   unieważnia wszystkie stare wyniki: skrypt liczy całość na raz,
+   a do pliku wkleja się komplet razem z nagłówkiem (data + hash
+   tokenów). Doliczenie jednej pary „przy okazji" zostawia resztę
+   liczbom z poprzedniej palety — dokładnie tak po zmianie beżu
+   zostały w pliku cztery nieaktualne wartości (audyt 19.08.2026).
+2. **Hash wykrywa nieaktualność.** Hash w nagłówku odpowiada dokładnie
+   aktualnym tokenom; wynik z hashem innym niż policzony z bieżącej
+   tabeli kolorów jest nieważny i trzeba go wymienić w komplecie.
+3. **Fokus na każdym tle ≥ 3:1 (WCAG 1.4.11) — kontrola twarda.**
+   Każde tło musi mieć co najmniej jeden token fokusa z progiem;
+   ciemna sekcja lub pas wymaga **osobnego, jasnego tokenu fokusa** —
+   bez niego skrypt zgłasza BŁĄD, nie ostrzeżenie (audyt 19.08.2026:
+   fokus 2,34:1 na ciemnej sekcji przeszedł, bo nikt nie policzył
+   stanów na tym tle).
+4. **Pary tekst/stan są w macierzy informacyjne**: progi (4,5:1 tekst,
+   3:1 UI) wiążą dla zestawień, których projekt faktycznie używa —
+   `NIE` przy parze nieużywanej (np. jasny tekst na jasnym tle) nie
+   jest błędem, tylko dowodem, że policzono wszystko.
+
+### Zamówienia jednoznaczne w `## Grafika i ikony`
+
+Dwie wartości z tej sekcji są kontraktami dla dalszych kroków:
+
+- **Favicon — właścicielem formatu jest styl.** Zamówienie wskazuje
+  jednoznacznie format pliku (np. `SVG`), nie „ikonkę strony" ogólnie.
+  Krok grafik dostarcza dokładnie zamówiony format, a gdy się nie da —
+  zapisuje w `grafiki.md` jawny wyjątek z powodem i zamiennikiem;
+  walidator grafik sprawdza zgodność formatu z zamówieniem. Bez
+  formatu w zamówieniu rozjazd (zamówiony SVG, dostarczony PNG)
+  wychodzi dopiero w audycie (19.08.2026).
+- **Grubość kreski ikon jest tokenem** (np. `1,75 px`), nie opisem
+  („cienka kreska"). Budowa przenosi wartość 1:1 do `stroke-width`
+  wszystkich ikon; bez tokenu inline SVG kończy z domyślnym 2 px
+  (audyt 19.08.2026).
+
 Sekcja `## Ruch` jest obowiązkowa — strony kursu mają robić wrażenie ruchem
 (decyzja 11.08, szczegóły i drabinka narzędzi w [decyzje.md](decyzje.md)).
 Reguły stałe: biblioteki vendorowane lokalnie (zero CDN), animacje wejściowe
@@ -335,10 +378,42 @@ bezpośrednio do WhatsAppa, nie do cennika.
 | Akcent | `#e8a13d` | bursztyn — kolor taśmy mierniczej i wysokiej „wizówki"; tylko przycisk główny, ceny „od" i podkreślenia, maks. 10% ekranu |
 | Tło kart | `#292420` | o stopień jaśniejsze od tła — sekcje odróżnia rytm, nie linie |
 | Tekst na akcencie | `#1c1917` | ciemny na bursztynie, kontrast 8,0:1 |
+| Obrys fokusa | `#e8a13d` | bursztyn — 8,0:1 na tle strony, 7,0:1 na kartach; na bursztynowym pasie niewidoczny, tam wariant ciemny |
+| Obrys fokusa na pasie akcentu | `#1c1917` | ciemny obrys na bursztynie, 8,0:1 — każde tło musi mieć token fokusa ≥ 3:1 (WCAG 1.4.11) |
 
-Dla budowy: kontrasty policzone skryptem (nie „na oko"); przed oddaniem
-strony policzyć też pary dla stanów (najechanie, fokus), linków
-i obramowań pól — elementy interfejsu ≥ 3:1 (WCAG 1.4.11).
+Dla budowy: komplet kontrastów policzony skryptem w trybie pełnej
+macierzy (nie „na oko") i wklejony niżej; przy zmianie dowolnego tokenu
+przeliczyć CAŁĄ macierz i wymienić komplet — hash w nagłówku wykrywa
+nieaktualne wyniki. Pary z `NIE` to zestawienia, których projekt nie
+używa (tekst główny nigdy nie leży na bursztynowym pasie); fokus musi
+mieć `TAK` na każdym tle. Pary dla stanów (najechanie, linki,
+obramowania pól) dojdą do macierzy, gdy te tokeny powstaną — elementy
+interfejsu ≥ 3:1 (WCAG 1.4.11).
+
+```
+Macierz kontrastów — data 2026-08-11, hash tokenów 30ab90f8e9cb
+Tokeny: 3 tła, 4 kolory pierwszego planu (tekst 2, stan 0, fokus 2).
+Zmiana dowolnego tokenu zmienia hash: wynik ze starym hashem jest nieaktualny — przelicz i wymień komplet.
+
+tekst glowny #f5f0ea na tlo strona #1c1917: 15.44:1 | próg >=4,5: TAK
+tekst glowny #f5f0ea na tlo karty #292420: 13.55:1 | próg >=4,5: TAK
+tekst glowny #f5f0ea na tlo pas-kontakt #e8a13d: 1.93:1 | próg >=4,5: NIE
+tekst na-akcencie #1c1917 na tlo strona #1c1917: 1.00:1 | próg >=4,5: NIE
+tekst na-akcencie #1c1917 na tlo karty #292420: 1.14:1 | próg >=4,5: NIE
+tekst na-akcencie #1c1917 na tlo pas-kontakt #e8a13d: 7.99:1 | próg >=4,5: TAK
+fokus jasny #e8a13d na tlo strona #1c1917: 7.99:1 | próg >=3,0: TAK
+fokus jasny #e8a13d na tlo karty #292420: 7.02:1 | próg >=3,0: TAK
+fokus jasny #e8a13d na tlo pas-kontakt #e8a13d: 1.00:1 | próg >=3,0: NIE
+fokus ciemny #1c1917 na tlo strona #1c1917: 1.00:1 | próg >=3,0: NIE
+fokus ciemny #1c1917 na tlo karty #292420: 1.14:1 | próg >=3,0: NIE
+fokus ciemny #1c1917 na tlo pas-kontakt #e8a13d: 7.99:1 | próg >=3,0: TAK
+
+Kontrola fokusa (WCAG 1.4.11 — każde tło musi mieć token fokusa >=3,0:1):
+tlo strona #1c1917: OK (fokus jasny #e8a13d = 7.99:1)
+tlo karty #292420: OK (fokus jasny #e8a13d = 7.02:1)
+tlo pas-kontakt #e8a13d: OK (fokus ciemny #1c1917 = 7.99:1)
+Wynik: OK — każde tło ma token fokusa >=3,0:1.
+```
 
 ## Typografia
 
@@ -428,9 +503,13 @@ a nie powód do zmiany strategii na typograficzną po cichu.
 ## Grafika i ikony
 
 - Ikony rysowane pod tę stronę jako proste SVG liniowe (słuchawka, zegar,
-  poziomica, młotek) — jedna grubość kreski, kolor tekstu, akcent tylko
+  poziomica, młotek) — jedna grubość kreski: token `1,75 px`, budowa
+  przenosi go 1:1 do `stroke-width`; kolor tekstu, akcent tylko
   przy przycisku głównym. Spójny zestaw robi „porządną firmę", gotowe
   klipartowe zestawy i emoji robią „stronę z generatora".
+- Favicon: **SVG** (znak z logo na przezroczystym tle). Format jest
+  częścią zamówienia — krok grafik dostarcza dokładnie SVG albo
+  zapisuje w `grafiki.md` jawny wyjątek z powodem i zamiennikiem.
 - Awaryjnie (gdyby rysowane nie wyszły): biblioteka SVG vendorowana
   lokalnie z manifestu skilla. Generowanie AI (Kie.ai) nie służy
   ikonom — ewentualnie ilustracjom i grafikom dekoracyjnym.
@@ -483,5 +562,8 @@ opóźnienie między elementami 80 ms. Wejścia raz; przy systemowym
   zawsze opisuje stan faktyczny strony.
 - Tabela kolorów z policzonymi kontrastami: liczy je skill
   **deterministycznie, skryptem** — nie „na oko" (review złapał błędne
-  wartości liczone z głowy) — a wynik stoi w pliku; przy zmianie koloru
-  obowiązkowe przeliczenie i próg 4,5:1.
+  wartości liczone z głowy) — a wynik stoi w pliku; przy zmianie
+  dowolnego tokenu obowiązkowe przeliczenie pełnej macierzy
+  (`kontrast.py --macierz`) i wymiana kompletu wyników — hash
+  w nagłówku macierzy wykrywa nieaktualne liczby; progi 4,5:1 (tekst)
+  i 3:1 (UI, fokus na każdym tle).

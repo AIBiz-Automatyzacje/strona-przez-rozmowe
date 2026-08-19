@@ -124,7 +124,7 @@ jako tekst; w konfigu stoi adres skrzynki:
 getPHPInfoV1` albo spisu plików: katalog obok `public_html`, np.
 `…/domains/<domena>/formularz-dane`). Utworzenie: przez deploy nie da
 się (poza webrootem) — utworzy go korpus (`mkdir` w `katalogDanych()`),
-ale **potwierdzenie REALNEGO zapisu jest obowiązkowe**: korpus 1.2.0
+ale **potwierdzenie REALNEGO zapisu jest obowiązkowe**: korpus 1.3.0
 przy każdym żądaniu przechodzącym przez katalog danych wykonuje
 `file_put_contents` sentinela `.test-zapisu` i odpowiada 500, gdy się
 nie uda (bez cichego `/tmp`). Dowodem zapisu jest więc KAŻDA sonda,
@@ -137,7 +137,7 @@ wyłączony.
 
 ## Sprzątanie retencji
 
-Korpus 1.2.0 sprząta JSONL przy każdym zapisie, a osierocone pliki
+Korpus 1.3.0 sprząta JSONL przy każdym zapisie, a osierocone pliki
 limitera (hash IP) przy każdym żądaniu. Dodatkowe zadanie
 cykliczne (`hosting_createAccountCronJobV1`) jest OPCJĄ na wypadek
 zerowego ruchu — wymaga zgody, idempotentnego skryptu i zapisania ID

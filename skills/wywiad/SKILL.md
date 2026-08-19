@@ -39,6 +39,16 @@ danych). Statusy pojedynczych materiałów żyją wyłącznie w `opisy.md`;
 Wywiad zakłada ewidencję; po wywiadzie jej właścicielem jest skill
 grafiki, a teksty i styl tylko ją czytają.
 
+**Pliki `.md` (`docs/firma.md`, `docs/dane-formalne.md`, `docs/status.md`,
+`docs/grafiki/opisy.md`) zapisujesz i zmieniasz WYŁĄCZNIE narzędziami
+Edit / Write** — nigdy przez Bash (`python3 -`, `sed -i`, `perl -i`,
+`cat >>`, heredoc), w żadnej fazie; „zapis atomowy" `.md` = Write całej
+treści w jednym wywołaniu (nigdy doklejanie kawałkami). Powód: `python3`
+na czystym macOS to zaślepka otwierająca okno instalacji, a doklejanie
+tekstem psuje tabele. Zakazu pilnuje też hook pluginu (PreToolUse na
+Bash), który blokuje wzorce zapisu do `docs/*.md` — taka próba kończy
+się błędem narzędzia, nie zapisem.
+
 ## Zanim zaczniesz
 
 1. **Załóż strukturę projektu, jeśli jej nie ma** — po cichu, bez opowiadania
@@ -106,10 +116,11 @@ propaguje się na stronę.
 
 1. **Jedno pytanie na wiadomość.** Nigdy lista pytań. Wyjątek: fakty
    naturalnie sklejone (np. dni i godziny pracy) mogą iść parą.
-   **Prośba o akcję to osobna wiadomość**: gdy prosisz o wrzucenie pliku
-   albo zrzutu ekranu, nie doklejaj pytania merytorycznego — nietechniczny
-   rozmówca obsługuje jedną rzecz naraz i pytanie przepadnie. Zadaj je po
-   domknięciu akcji.
+   **Prośba o działanie to osobna wiadomość**: gdy prosisz o wrzucenie
+   pliku, zrzut ekranu albo wklejenie linku, nie doklejaj pytania
+   merytorycznego — i odwrotnie: do pytania merytorycznego nie doklejaj
+   prośby o działanie. Nietechniczny rozmówca obsługuje jedną rzecz
+   naraz i pytanie przepadnie. Zadaj je po domknięciu akcji.
 2. **Najpierw słuchaj.** Rozmowę otwiera swobodna opowieść. Wyciągnij z niej
    wszystko i pomijaj pytania, na które odpowiedź już padła. Po otwarciu
    zrób **kontrolę kompletności**: kim są główne grupy klientów, kto

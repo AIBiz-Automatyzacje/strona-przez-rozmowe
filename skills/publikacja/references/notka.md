@@ -73,9 +73,11 @@ w markerze MUSI mówić dwie rzeczy — (1) „firma i dane są przykładowe",
 kursu, nie do prawdziwej firmy"** — a notka przy danych fikcyjnego
 administratora dodaje w nawiasie, że zgłoszeniami opiekuje się opiekun
 testu. Fikcyjna firma jako JEDYNY wskazany adresat zgłoszeń =
-wprowadzenie odwiedzającego w błąd (twarda porażka). Do tego robots
-Disallow + `X-Robots-Tag: noindex, nofollow` (`.htaccess`) i zapisany
-w rekordzie finał demo (termin zdjęcia albo decyzja „zostaje").
+wprowadzenie odwiedzającego w błąd (twarda porażka). Do tego zakaz
+indeksowania: `X-Robots-Tag: noindex, nofollow` (`.htaccess`) przy
+`robots.txt` BEZ `Disallow: /` (crawler musi móc wejść i zobaczyć
+noindex) i BEZ `sitemap.xml` — oraz zapisany w rekordzie finał demo
+(termin zdjęcia albo decyzja „zostaje").
 
 ## Strona bez formularza
 

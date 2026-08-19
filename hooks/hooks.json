@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hook-md-guard.sh\"",
+            "timeout": 30,
+            "statusMessage": "md-guard: kontrola zapisu plików .md"
+          }
+        ]
+      }
+    ]
+  }
+}

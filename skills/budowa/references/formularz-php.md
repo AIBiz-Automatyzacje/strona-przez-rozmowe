@@ -3,8 +3,16 @@
 *Adaptacja `formularz-php-instrukcja.md` (skille-strona) i review projektu
 budowy 17.08.2026 (uwaga 9). Budowa **nie pisze PHP** — składa plik
 z korpusu skilla i bloku danych. Odbiorcy nie ustawia (nie zna go i nie
-pyta) — to krok publikacji. Testy korpusu: 25/25 (`kurs/narzedzia-budowa/
+pyta) — to krok publikacji. Testy korpusu: 33/33 (`kurs/narzedzia-budowa/
 formularz/testy/uruchom.php`, PHP 8.5).*
+
+*Korpus/1.3.0 (audyt 19.08.2026, R23) jest transakcyjny: limit IP
+rezerwowany w jednej transakcji `flock` (odczyt → decyzja → zapis)
+**przed** `mail()` — dwa równoległe żądania nie zajmą tego samego
+wolnego miejsca; kopia zgłoszeń i retencja działają pod jedną blokadą,
+a log jest podmieniany atomowo (plik tymczasowy + `rename`); każdy zapis
+jest sprawdzany — nieutrwalona kopia lub znacznik limitu = odpowiedź
+„błąd" (500, fail-closed), nigdy „wysłano".*
 
 ## Kiedy powstaje
 
@@ -110,7 +118,7 @@ cat "{baseDir}/scripts/formularz/wyslij.php.korpus"; } > strona/wyslij.php.tmp &
    (właściciel `budowa`, gdy pusty; **`publikacja`**, gdy ma
    niepusty `ODBIORCA` — wtedy przepisz wiersz bez zmian z poprzedniego
    protokołu). Pod tabelą: „Korpus `wyslij.php`: SHA-256 <hash od
-   markera> = kopia w skillu budowy korpus/1.2.0".
+   markera> = kopia w skillu budowy korpus/1.3.0".
 
 ## Formularz w HTML (para do korpusu)
 
@@ -149,6 +157,7 @@ i `tresc.md`, a natywne dymki przeglądarki są w języku systemu):
 | CR/LF/NUL w polu jednoliniowym | 400 | „błąd" |
 | `mail()` false (kopia lokalna to zabezpieczenie, nie substytut) | 500 | „błąd" |
 | skonfigurowany `KOPIA_KATALOG` niezapisywalny | 500 | „błąd" (bez cichego zapisu do `/tmp`) |
+| zapis kopii lub znacznika limitu nieutrwalony (błąd dysku) | 500 | „błąd" (fail-closed — nawet gdy `mail()` przyjęło) |
 | wysłane | 200 | stan „wysłano" (JSON `{ok:true, komunikat}` przy `Accept: application/json`, inaczej HTML) |
 
 `mail()=true` nie dowodzi doręczenia. **Bramka publikacji**: sondy po

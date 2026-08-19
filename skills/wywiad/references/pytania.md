@@ -178,8 +178,9 @@ w połowie, niż sam poprosi o przerwę; klikane pytanie wymusza decyzję.
 
 ## Blok 5 — Dowody
 
-【F】 „Masz już stronę albo profil firmy w internecie? Wklej link. Jeśli nie
-uda mi się go odczytać, poproszę Cię o zrzut ekranu."
+【F】 „Masz już stronę albo profil firmy w internecie?"
+↳ jeśli tak — prośba o działanie OSOBNĄ wiadomością: „Wklej link. Jeśli
+nie uda mi się go odczytać, poproszę Cię o zrzut ekranu."
 ⌀ brak → przypadek domyślny, idź dalej
 (facebook.com i google.com/maps: nie otwieraj, od razu poproś o zrzut)
 
@@ -230,9 +231,12 @@ Obowiązkowa zapowiedź (uczciwa — bez obietnic, których nie możemy dać):
 > będzie wtedy widoczna publicznie, w stopce i w polityce prywatności,
 > bo tego wymaga prawo."
 
-Dane z tego bloku zapisuj do `docs/dane-formalne.md`, NIE do firma.md
-(minimalizacja: styl, teksty i grafiki tych danych nie potrzebują).
-W firma.md tylko wzmianka: „dane formalne zebrane".
+Dane rejestrowe z tego bloku (forma działalności, NIP, adresy) zapisuj
+do `docs/dane-formalne.md`, NIE do firma.md (minimalizacja: styl, teksty
+i grafiki tych danych nie potrzebują). W firma.md tylko wzmianka: „dane
+formalne zebrane". Wyjątek: publiczny e-mail kontaktowy (pytanie o mail
+niżej) to jawny fakt — zapisz go do firma.md, do sekcji „Kontakt
+i umawianie".
 
 【W】 „Jak formalnie działa Twoja firma?" *(fakt zbierany opcjami —
 od odpowiedzi zależy, jakie dane są potrzebne)*
@@ -259,6 +263,9 @@ ukrycia)
 formularzu „Na jaki mail mają przychodzić zgłoszenia ze strony?", bez
 formularza „Jaki mail podać na stronie i w stopce?". Jeśli mail padł już
 wcześniej w rozmowie — tylko potwierdź, nie pytaj drugi raz.
+To publiczny e-mail kontaktowy, nie dana rejestrowa: zapisz go w firma.md,
+w sekcji „Kontakt i umawianie", z zaznaczeniem, że właściciel świadomie
+go publikuje — teksty biorą e-mail wyłącznie stamtąd.
 ↳ jeśli Gmail: zanotuj w firma.md, że po zakupie domeny można założyć mail
 w domenie — wspominać w rozmowie nie musisz, to temat na później
 
@@ -276,9 +283,10 @@ w domenie — wspominać w rozmowie nie musisz, to temat na później
 - **Nie mam i nie robimy** → nazwa firmy krojem ustalonym przy wyglądzie
 ⌀ „nie mam i nie robimy" `(propozycja)`
 
-【O】 „Kolory: masz firmowe albo takie, których nie znosisz? Możesz też
-wkleić linki do stron — niekoniecznie z Twojej branży — które Ci się
-podobają. Obejrzę je przy ustalaniu wyglądu."
+【O】 „Kolory: masz firmowe albo takie, których nie znosisz?"
+↳ po odpowiedzi — prośba o działanie OSOBNĄ wiadomością: „Jeśli są
+strony, które Ci się podobają — niekoniecznie z Twojej branży — wklej
+linki. Obejrzę je przy ustalaniu wyglądu."
 (linki zapisz w firma.md jako surowiec dla kroku o wyglądzie — tu nie
 rozmawiaj o wyglądzie)
 ⌀ zero preferencji → zapisz: propozycje wyglądu powstaną od zera

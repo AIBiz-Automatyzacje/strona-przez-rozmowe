@@ -42,6 +42,17 @@ wzorzec: [references/format-tresc.md](references/format-tresc.md)
 **Nie czytasz `docs/dane-formalne.md`** — dane rejestrowe nie są
 potrzebne do tekstów (minimalizacja danych).
 
+**Pliki `.md` (`docs/tresc.md`, `docs/status.md`, `docs/firma.md`)
+zapisujesz i zmieniasz WYŁĄCZNIE narzędziami Edit / Write** — nigdy
+przez Bash (`python3 -`, `perl -i`, `sed -i`, `cat >>`, heredoc),
+w żadnej fazie; „zapis atomowy" `.md` = Write całej treści w jednym
+wywołaniu (nigdy doklejanie kawałkami). Powód: `python3` na czystym
+macOS to zaślepka otwierająca okno instalacji, a doklejanie tekstem
+psuje tabele. Zakazu pilnuje też hook pluginu (PreToolUse na Bash
+blokuje wzorce zapisu do `docs/*.md`) — zablokowana komenda to sygnał,
+żeby wrócić do Edit / Write, nie szukać obejścia. Bash służy tu
+wyłącznie do uruchomienia `scripts/sprawdz-tresc.py`.
+
 ## Zanim zaczniesz — bramka (`docs/status.md`)
 
 Bramka ma dwie warstwy: najpierw **blokady** (czy w ogóle wolno
@@ -393,7 +404,9 @@ kontroli faktów.
    NIE zmieniają faktów, kwalifikatorów ani kontraktu styl.md.
 3. **MECHANIKA.** Uruchom lint z korzenia projektu:
    `python3 .claude/skills/teksty/scripts/sprawdz-tresc.py
-   docs/tresc.md docs/styl.md docs/grafiki/opisy.md`. Komunikat „Nie
+   docs/tresc.md docs/styl.md docs/grafiki/opisy.md docs/firma.md`
+   (czwarta ścieżka daje kontrolę modalności obietnic i faktów
+   cennika wobec źródła). Komunikat „Nie
    znaleziono pliku" to błąd ścieżek wywołania, nie awaria skryptu —
    popraw ścieżki, nie zaglądaj do kodu. Skrypt WYŁĄCZNIE flaguje — niczego nie
    przepisuje; każde trafienie oceń i popraw ręcznie albo świadomie

@@ -12,6 +12,13 @@ Kontrole (kurs „strona przez rozmowę", format-strona.md, projekt budowy §5.1
   reduced-motion i „bez JS" statycznie, fonty lokalne z manifestu, ?v=<hash>,
   protokół docs/strona.md (schema, wejścia, pliki, właściciele), wyslij.php
   (korpus, pola, konfig).
+Po próbie 2 (weryfikacja.md §1): ## Rozliczenie kompletności (każdy slot grafik
+  i wymaganie wizualne styl.md ↔ użyte/zastrzeżenie — reguła 12; sieroty bez
+  referencji), literalne nagłówki i pola protokołu (reguła 11), marker
+  publikacja:canonical w <head> każdej podstrony (reguła 8), format licznika
+  pętli (reguła 13), ui:naglowek-cta (html-css-js.md §1), tokeny przycisku
+  drugorzędnego (§4), wspólna kreska ikon (§6), LCP bez lazy i srcset/sizes
+  przy plikach > 1200 px (§7), @type JSON-LD ze słownika Schema.org (§8).
 """
 from __future__ import annotations
 
@@ -45,6 +52,7 @@ UI_INWENTARZ = {
     "ui:przewin-do-tresci": "Przewiń do treści",
     "ui:menu-otworz": "Menu",
     "ui:menu-zamknij": "Zamknij menu",
+    "ui:naglowek-cta": None,   # tekst dosłownie z cudzysłowu w opisie nagłówka styl.md — porównywany niżej z umową
     "ui:pasek-zadzwon": None,
     "ui:pasek-napisz": None,
     "ui:wideo-pauza": "Zatrzymaj animację",
@@ -58,6 +66,73 @@ UI_INWENTARZ = {
     "ui:php-powrot": "Wróć na stronę",
 }
 UI_NAV = re.compile(r"^ui:nav-[a-z0-9-]+$")
+# Literalne nagłówki i pola protokołu (format-strona.md, reguła 11): dokładny
+# zbiór ze szkieletu; jedyne legalne dodatkowe to `## Poprzednia wersja`
+# (reguła 2) i `### Realizacja (historia)` (reguła 6). Próba 2 zapisała
+# `### Zgody (runda pytań)` i publikacja nie znalazła tabeli zgód.
+NAGLOWKI_H2 = {
+    "Wejścia", "Pliki", "Mapa sekcji", "Teksty interfejsu", "Fonty", "Ikony",
+    "Weryfikacja", "Rozliczenie kompletności", "Dla publikacji", "Publikacja",
+    "Zastrzeżenia do reguł", "Otwarte", "Poprzednia wersja",
+}
+NAGLOWKI_H3 = {"Realizacja", "Zgody", "Sondy", "Incydenty", "Dla sprawdź", "Realizacja (historia)"}
+POLA_NAGLOWKA = {"schema", "zbudowane", "system", "narzędzia", "podgląd"}
+POLA_PUBLIKACJI = {"stan", "tryb", "adres", "cel", "snapshot_celu", "dns", "php", "deploy",
+                   "formularz", "markery", "doręczenie", "sprzątanie kopii", "opublikowano"}
+POLE_PROTOKOLU = re.compile(r"^([a-ząćęłńóśźż_][a-ząćęłńóśźż_ ]*?):(?=\s|$)", re.M)
+# JSON-LD: LocalBusiness i jego podtypy z oficjalnego słownika Schema.org
+# (html-css-js.md §8) — podtyp NIE jest błędem (próba 2: NailSalon flagowano
+# za sam brak literału LocalBusiness); typ spoza słownika = błąd.
+SCHEMA_LOCALBUSINESS = {
+    "LocalBusiness",
+    "AnimalShelter", "ArchiveOrganization", "AutomotiveBusiness", "ChildCare", "Dentist",
+    "DryCleaningOrLaundry", "EmergencyService", "EmploymentAgency", "EntertainmentBusiness",
+    "FinancialService", "FoodEstablishment", "GovernmentOffice", "HealthAndBeautyBusiness",
+    "HomeAndConstructionBusiness", "InternetCafe", "LegalService", "Library", "LodgingBusiness",
+    "MedicalBusiness", "ProfessionalService", "RadioStation", "RealEstateAgent", "RecyclingCenter",
+    "SelfStorage", "ShoppingCenter", "SportsActivityLocation", "Store", "TelevisionStation",
+    "TouristInformationCenter", "TravelAgency",
+    # AutomotiveBusiness
+    "AutoBodyShop", "AutoDealer", "AutoPartsStore", "AutoRental", "AutoRepair", "AutoWash",
+    "GasStation", "MotorcycleDealer", "MotorcycleRepair",
+    # EmergencyService
+    "FireStation", "Hospital", "PoliceStation",
+    # EntertainmentBusiness
+    "AdultEntertainment", "AmusementPark", "ArtGallery", "Casino", "ComedyClub", "MovieTheater",
+    "NightClub",
+    # FinancialService
+    "AccountingService", "AutomatedTeller", "BankOrCreditUnion", "InsuranceAgency",
+    # FoodEstablishment
+    "Bakery", "BarOrPub", "Brewery", "CafeOrCoffeeShop", "Distillery", "FastFoodRestaurant",
+    "IceCreamShop", "Restaurant", "Winery",
+    # GovernmentOffice
+    "PostOffice",
+    # HealthAndBeautyBusiness
+    "BeautySalon", "DaySpa", "HairSalon", "HealthClub", "NailSalon", "TattooParlor",
+    # HomeAndConstructionBusiness
+    "Electrician", "GeneralContractor", "HVACBusiness", "HousePainter", "Locksmith",
+    "MovingCompany", "Plumber", "RoofingContractor",
+    # LegalService
+    "Attorney", "Notary",
+    # LodgingBusiness
+    "BedAndBreakfast", "Campground", "Hostel", "Hotel", "Motel", "Resort", "SkiResort",
+    "VacationRental",
+    # MedicalBusiness
+    "CommunityHealth", "Dermatology", "DietNutrition", "Emergency", "Geriatric", "Gynecologic",
+    "MedicalClinic", "Midwifery", "Nursing", "Obstetric", "Oncologic", "Optician", "Optometric",
+    "Otolaryngologic", "Pediatric", "Pharmacy", "Physician", "Physiotherapy", "PlasticSurgery",
+    "Podiatric", "PrimaryCare", "Psychiatric", "PublicHealth", "VeterinaryCare",
+    # SportsActivityLocation
+    "BowlingAlley", "ExerciseGym", "GolfCourse", "PublicSwimmingPool", "SportsClub",
+    "StadiumOrArena", "TennisComplex",
+    # Store
+    "BikeStore", "BookStore", "ClothingStore", "ComputerStore", "ConvenienceStore",
+    "DepartmentStore", "ElectronicsStore", "Florist", "FurnitureStore", "GardenStore",
+    "GroceryStore", "HardwareStore", "HobbyShop", "HomeGoodsStore", "JewelryStore", "LiquorStore",
+    "MensClothingStore", "MobilePhoneStore", "MovieRentalStore", "MusicStore",
+    "OfficeEquipmentStore", "OutletStore", "PawnShop", "PetStore", "ShoeStore",
+    "SportingGoodsStore", "TireShop", "ToyStore", "WholesaleStore",
+}
 BLOKOWE = {"p", "div", "section", "article", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6",
            "figcaption", "summary", "details", "header", "footer", "nav", "main", "aside", "dd", "dt",
            "blockquote", "td", "th", "tr", "label", "button", "form", "fieldset", "legend", "address", "br"}
@@ -104,6 +179,34 @@ def tabela(text: str, heading: str) -> list[dict[str, str]]:
 def bare(v: str) -> str:
     v = v.strip()
     return v[1:-1].strip() if len(v) >= 2 and v[0] == "`" and v[-1] == "`" else v
+
+
+def sekcja_md(text: str, naglowek: str) -> str:
+    """Treść sekcji `## <naglowek>` / `### <naglowek>` do następnego nagłówka h1/h2."""
+    m = re.search(rf"^#{{1,3}} {re.escape(naglowek)}\s*$", text, re.M)
+    if not m:
+        return ""
+    return re.split(r"^#{1,2} ", text[m.end():], maxsplit=1, flags=re.M)[0]
+
+
+def _bullety(text: str) -> list[str]:
+    """Wypunktowania markdown jako całe bloki (wiersz `- ` + wcięte kontynuacje)."""
+    out: list[str] = []
+    biezacy: str | None = None
+    for linia in text.splitlines():
+        if linia.startswith("- "):
+            if biezacy:
+                out.append(biezacy)
+            biezacy = linia[2:].strip()
+        elif biezacy is not None and re.match(r"^\s+\S", linia):
+            biezacy += " " + linia.strip()
+        else:
+            if biezacy:
+                out.append(biezacy)
+            biezacy = None
+    if biezacy:
+        out.append(biezacy)
+    return out
 
 
 # ───────────────────────── HTML → drzewo z data-zrodlo ─────────────────────────
@@ -270,6 +373,42 @@ def main(argv: list[str]) -> int:
     for f in rodziny_styl - RODZINY_MANIFESTU:
         B(f"styl.md: rodzina {f!r} spoza manifestu zasobów")
 
+    # ── wymagania wizualne styl.md (format-strona.md, reguła 12) ──
+    # Pozycje wykrywane mechanicznie z umowy: przycisk CTA w nagłówku i dolny
+    # pasek (wypunktowania „Dla budowy" w ## Układ i rytm), ornament i favicon
+    # (## Grafika i ikony). Próba 2: mozaika-4, ornament i CTA nagłówka
+    # wypadły bez śladu — stąd rozliczenie użyte/zastrzeżenie niżej.
+    uklad_txt = sekcja_md(styl_txt, "Układ i rytm")
+    grafika_ikony_txt = sekcja_md(styl_txt, "Grafika i ikony")
+    wymagania_styl: dict[str, dict] = {}
+    for b in _bullety(uklad_txt):
+        if re.match(r"(?i)\**\s*nagłówek", b):
+            m = re.search(r"przycisk(?:iem)?\s+[„\"]([^”\"]+)[”\"]", b)
+            if m:
+                wymagania_styl["cta-naglowka"] = {
+                    "etykieta": f"przycisk CTA w nagłówku („{m.group(1)}”)",
+                    "szukaj": ("cta",), "tekst": m.group(1)}
+        if re.search(r"(?i)doln", b) and re.search(r"(?i)pas[ek]k?", b):
+            wymagania_styl["dolny-pasek"] = {
+                "etykieta": "dolny pasek (rozstrzygnięcia układowe)", "szukaj": ("pasek",)}
+    for b in _bullety(grafika_ikony_txt):
+        if re.match(r"(?i)\**\s*ornament", b):
+            wymagania_styl["ornament"] = {
+                "etykieta": "ornament (## Grafika i ikony)", "szukaj": ("ornament",)}
+    if any(re.match(r"(?i)\**\s*favicon", b) for b in _bullety(uklad_txt) + _bullety(grafika_ikony_txt)):
+        if not any(bare(r["Slot"]).startswith("layout-favicon") for r in mapa):
+            wymagania_styl["favicon"] = {
+                "etykieta": "favicon (zamówienie styl.md bez slotu w manifeście grafik)",
+                "szukaj": ("favicon",)}
+    # kreska ikon: jedna wspólna wartość dosłownie ze styl.md ## Grafika i ikony;
+    # gdy umowa milczy — 2 (html-css-js.md §6; próba 2: umowa 1,75, kod 2)
+    m_kreska = re.search(r"kresk\w*[^\d]{0,40}?(\d+(?:[.,]\d+)?)\s*px", grafika_ikony_txt)
+    kreska_oczek = m_kreska.group(1).replace(",", ".") if m_kreska else "2"
+    kreska_ze_stylu = bool(m_kreska)
+    # przycisk drugorzędny: tło DOSŁOWNIE z umowy (html-css-js.md §4; R31)
+    sec_przezroczysty = any(re.search(r"(?i)drugorzędn", b) and re.search(r"(?i)przezroczyst", b)
+                            for b in _bullety(styl_txt))
+
     # ── protokół ──
     if not re.search(r"^schema:\s*strona/v1\s*$", prot_txt, re.M):
         B("docs/strona.md: brak `schema: strona/v1`")
@@ -314,6 +453,33 @@ def main(argv: list[str]) -> int:
             B(f"docs/strona.md ## Teksty interfejsu: klucz {k} spoza zamkniętego inwentarza (html-css-js.md §1)")
     if not tabela(prot_txt, "Weryfikacja") and "## Weryfikacja" not in prot_txt:
         B("docs/strona.md: brak ## Weryfikacja")
+    # literalne nagłówki i pola (format-strona.md, reguła 11)
+    for m in re.finditer(r"^(##|###) (.+?)\s*$", prot_txt, re.M):
+        dozwolone = NAGLOWKI_H2 if m.group(1) == "##" else NAGLOWKI_H3
+        if m.group(2) not in dozwolone:
+            B(f"docs/strona.md: nagłówek `{m.group(1)} {m.group(2)}` spoza szkieletu "
+              "(reguła 11 — nagłówki są literalne, bez dopisków i wariantów)")
+    for m in POLE_PROTOKOLU.finditer(prot_txt.split("\n## ", 1)[0]):
+        if m.group(1) not in POLA_NAGLOWKA:
+            B(f"docs/strona.md: pole {m.group(1)!r} spoza schematu nagłówka protokołu (reguła 11)")
+    m_pub = re.search(r"^## Publikacja\s*$(.*?)(?=^## |\Z)", prot_txt, re.M | re.S)
+    if m_pub:
+        cialo_pub = m_pub.group(1).split("\n### ", 1)[0]
+        for m in POLE_PROTOKOLU.finditer(cialo_pub):
+            if m.group(1) not in POLA_PUBLIKACJI:
+                B(f"docs/strona.md ## Publikacja: pole {m.group(1)!r} spoza schematu rekordu (reguła 11)")
+        m_mark = re.search(r"^markery:\s*(.+)$", cialo_pub, re.M)
+        if m_mark and m_mark.group(1).strip() != "—":
+            for wpis in ("prywatnosc", "nota-formularz", "canonical"):
+                if wpis not in m_mark.group(1):
+                    B(f"docs/strona.md ## Publikacja: pole markery bez wpisu {wpis!r} "
+                      "(reguła 8 — trzy typy markerów publikacja:*)")
+    # licznik pętli (format-strona.md, reguła 13; próba 2: 6 lintów zapisano jako „Pętle: 2")
+    m_wer = re.search(r"^## Weryfikacja\s*$(.*?)(?=^## |\Z)", prot_txt, re.M | re.S)
+    if m_wer and not re.search(r"^Pętle:\s*\d+\s*\(linty:\s*\d+,\s*klastry korekt:\s*\d+;\s*poprawki:\s*\S",
+                               m_wer.group(1), re.M):
+        B("docs/strona.md ## Weryfikacja: brak licznika pętli w formacie "
+          "`Pętle: <pełne> (linty: <N>, klastry korekt: <M>; poprawki: <co>)` (reguła 13)")
 
     # ── manifest ↔ img/ ──
     if img_dir.is_dir():
@@ -332,6 +498,10 @@ def main(argv: list[str]) -> int:
         for nazwa, r in pliki_man.items():
             if not (img_dir / nazwa).is_file():
                 B(f"grafiki.md ## Pliki: {nazwa} nie istnieje w strona/img/")
+
+    # zbiór nazw plików wskazanych z HTML/CSS (src/href/poster/srcset/url()) —
+    # podstawa kontroli sierot z manifestu grafik (reguła 12; próba 2: mozaika-4)
+    pliki_wskazane: set[str] = set()
 
     # ── CSS ──
     css_pliki = sorted((strona / "css").glob("*.css")) if (strona / "css").is_dir() else []
@@ -378,6 +548,7 @@ def main(argv: list[str]) -> int:
         if re.match(r"https?://", u):
             B(f"css: zasób z obcego hosta {u}")
         elif not u.startswith("data:"):
+            pliki_wskazane.add(u.split("?")[0].split("/")[-1])
             _sprawdz_v(strona / "css", u, "css", B)
     if re.search(r"@import\s+url\(\s*['\"]?https?://", css_all):
         B("css: @import z obcego hosta")
@@ -485,12 +656,21 @@ def main(argv: list[str]) -> int:
 
     # ── HTML per podstrona ──
     uzyte_zrodla: dict[str, list[tuple[str, str]]] = {}
+    html_surowe: list[str] = []
+    cta_uzycia: dict[str, list[tuple[str, bool]]] = {}
     for podstrona in podstrony:
         plik = strona / podstrona
         if not plik.is_file():
             B(f"brak strona/{podstrona}")
             continue
         txt = plik.read_text(encoding="utf-8")
+        html_surowe.append(txt)
+        # marker canonical: budowa zostawia pusty, publikacja wypełnia po znaniu
+        # domeny (format-strona.md, reguła 8; html-css-js.md §2a — R40)
+        glowa = txt.split("</head>", 1)[0]
+        if "<!-- publikacja:canonical -->" not in glowa or "<!-- /publikacja:canonical -->" not in glowa:
+            B(f"{podstrona}: brak markera publikacja:canonical w <head> "
+              "(reguła 8 — canonical uzupełnia publikacja po znaniu domeny)")
         # Zawartość markerów publikacja:* należy do publikacji (notki), nie do
         # umów budowy — kontrola dosłowności i data-zrodlo jej nie obejmuje.
         txt = re.sub(
@@ -581,6 +761,13 @@ def main(argv: list[str]) -> int:
             except ValueError:
                 B(f"{podstrona}: JSON-LD nie jest poprawnym JSON-em")
                 continue
+            # @type: LocalBusiness ALBO prawidłowy podtyp ze słownika Schema.org
+            # (html-css-js.md §8; próba 2: NailSalon flagowano za brak literału)
+            typy = dane.get("@type")
+            for typ in ([typy] if isinstance(typy, str) else (typy or [])):
+                if typ not in SCHEMA_LOCALBUSINESS:
+                    B(f"{podstrona}: JSON-LD @type={typ!r} spoza słownika Schema.org "
+                      "(LocalBusiness albo jego podtyp, np. NailSalon — html-css-js.md §8)")
             opis_ld = norm_tekst(str(dane.get("description", "")))
             if opis_ld:
                 godziny = norm_tekst(seg_po_kluczu.get("wspolne:godziny", {}).get("tekst", ""))
@@ -628,10 +815,22 @@ def main(argv: list[str]) -> int:
                     if re.match(r"https?://|//", u):
                         B(f"{podstrona}: <{w.tag}> z obcego hosta {u}")
                     elif not u.startswith("data:") and not u.startswith("#"):
+                        pliki_wskazane.add(u.split("?")[0].split("/")[-1])
                         _sprawdz_v(strona, u, podstrona, B)
         # emoji
         if EMOJI.search(txt):
             B(f"{podstrona}: emoji w HTML")
+        # kreska ikon inline-SVG: jedna wspólna wartość w całym projekcie
+        # (html-css-js.md §6; R32 — umowa mówiła 1,75 px, kod wpisał 2)
+        for wart in sorted(set(re.findall(r"stroke-width\s*=\s*[\"']([^\"']+)[\"']", txt))):
+            try:
+                rozjazd = abs(float(wart.replace(",", ".")) - float(kreska_oczek)) > 0.001
+            except ValueError:
+                rozjazd = True
+            if rozjazd:
+                B(f"{podstrona}: ikona inline-SVG ze stroke-width=\"{wart}\" ≠ wspólna grubość "
+                  f"kreski {kreska_oczek} ({'styl.md ## Grafika i ikony' if kreska_ze_stylu else 'styl.md milczy → 2'}"
+                  "; html-css-js.md §6)")
         # obrazy
         for img in znajdz(p, "img"):
             src = (img.attrs.get("src") or "").split("?")[0]
@@ -644,6 +843,41 @@ def main(argv: list[str]) -> int:
             wym = re.match(r"(\d+)[×x](\d+)", r["Wymiary px"])
             if wym and (img.attrs.get("width") != wym.group(1) or img.attrs.get("height") != wym.group(2)):
                 B(f"{podstrona}: <img {nazwa}> width/height ≠ manifest {r['Wymiary px']}")
+            # kandydat LCP: nigdy loading="lazy", zawsze fetchpriority="high" (html-css-js.md §7)
+            if img.attrs.get("data-priorytet") == "1" and img.attrs.get("fetchpriority") != "high":
+                B(f"{podstrona}: <img {nazwa}> z data-priorytet=\"1\" bez fetchpriority=\"high\" "
+                  "(kandydat LCP ładuje się od razu — html-css-js.md §7)")
+            if img.attrs.get("loading") == "lazy" and (
+                    img.attrs.get("fetchpriority") == "high" or img.attrs.get("data-priorytet") == "1"):
+                B(f"{podstrona}: <img {nazwa}> jest kandydatem LCP i ma loading=\"lazy\" (html-css-js.md §7)")
+            # obrazy responsywne: plik > 1200 px w treści wymaga srcset/sizes
+            # z wariantem mobilnym z manifestu (html-css-js.md §7; próba 2:
+            # pełna strona główna 1,16 MB — telefon pobierał desktopowe piksele)
+            szer_pliku = int(wym.group(1)) if wym else 0
+            srcset = img.attrs.get("srcset")
+            if srcset:
+                for czesc in srcset.split(","):
+                    u = czesc.strip().split()[0] if czesc.strip() else ""
+                    if not u:
+                        continue
+                    if not u.split("?")[0].startswith("img/") or u.split("?")[0][4:] not in pliki_man:
+                        B(f"{podstrona}: srcset {u} spoza manifestu grafik")
+                    else:
+                        pliki_wskazane.add(u.split("?")[0][4:])
+                        _sprawdz_v(strona, u, podstrona, B)
+                if not img.attrs.get("sizes"):
+                    B(f"{podstrona}: <img {nazwa}> ma srcset bez sizes (html-css-js.md §7)")
+            elif szer_pliku > 1200 and not any(n.tag in ("header", "footer") for n in rodzice(img)):
+                slot_b = bare(r.get("Slot bazowy", "") or "")
+                warianty = [n2 for n2, r2 in pliki_man.items()
+                            if n2 != nazwa and slot_b and bare(r2.get("Slot bazowy", "") or "") == slot_b]
+                if warianty:
+                    B(f"{podstrona}: <img {nazwa}> ({szer_pliku} px) bez srcset/sizes, choć manifest "
+                      f"ma wariant ({', '.join(warianty)}) — telefon pobiera desktopowe piksele "
+                      "(html-css-js.md §7)")
+                else:
+                    B(f"{podstrona}: <img {nazwa}> szerszy niż 1200 px bez wariantu mobilnego "
+                      "w manifeście → nieaktualne: grafiki (html-css-js.md §7)")
             if "alt" not in img.attrs:
                 B(f"{podstrona}: <img {nazwa}> bez alt"); continue
             klucz_alt = bare(r["Alt-klucz (`tresc.md`)"])
@@ -708,6 +942,10 @@ def main(argv: list[str]) -> int:
                         B(f"{podstrona}: {k}: tekst ≠ tresc.md\n    HTML:  {t[:90]!r}\n    tresc: {seg['tekst'][:90]!r}")
             else:
                 B(f"{podstrona}: nieznany typ klucza {k}")
+        # użycia CTA nagłówka (tekst + czy w <header>) — rozliczenie po pętli
+        cta_uzycia[podstrona] = [
+            (norm_tekst(w.tekst()), any(n.tag == "header" for n in rodzice(w)))
+            for w in p.wszystkie if w.attrs.get("data-zrodlo") == "ui:naglowek-cta"]
         # teksty poza kontenerami
         def tekstowe(w: Wezel, w_zrodle: bool):
             for d in w.dzieci:
@@ -773,6 +1011,134 @@ def main(argv: list[str]) -> int:
             pod = k.replace(".docelowy.", ".podstawowy.")
             if pod in uzyte_zrodla:
                 B(f"{pod}: użyty wariant podstawowy, choć docelowy jest (gotowy)")
+
+    # ── rozliczenie kompletności (format-strona.md, reguła 12) ──
+    # Każdy slot z ## Mapa użycia grafiki.md i każde wykryte wymaganie wizualne
+    # styl.md ma dokładnie jeden wiersz `użyte` (z miejscem) albo `zastrzeżenie`
+    # (z powodem) — nic nie znika po cichu (próba 2: mozaika-4, ornament, CTA).
+    def rozwin(poz: str) -> set[str]:
+        """Tokeny slotów z komórki pozycji (z rozwinięciem `…-32/180/512`)."""
+        tokeny: set[str] = set()
+        for czlon in re.split(r"[\s,;+]+", re.sub(r"\([^)]*\)", " ", poz)):
+            czlon = czlon.strip("`„”\"'.").strip()
+            if not czlon:
+                continue
+            czesci = czlon.split("/")
+            baza = czesci[0]
+            tokeny.add(baza)
+            prefiks = baza.rsplit("-", 1)[0] if "-" in baza else baza
+            for c in czesci[1:]:
+                tokeny.add(c)
+                tokeny.add(f"{prefiks}-{c}")
+        return tokeny
+
+    wiersze_rozl: list[tuple[str, str, str]] = []
+    for r in tabela(prot_txt, "Rozliczenie kompletności"):
+        vals = [bare(v) for v in r.values()]
+        if len(vals) < 2 or not vals[0] or vals[0] == "—":
+            continue
+        poz, stan = vals[0], vals[1]
+        powod = vals[2] if len(vals) > 2 else ""
+        wiersze_rozl.append((poz, stan, powod))
+        if stan not in ("użyte", "zastrzeżenie"):
+            B(f"docs/strona.md ## Rozliczenie kompletności: {poz!r} — stan {stan!r} "
+              "(dozwolone: użyte | zastrzeżenie — reguła 12)")
+        elif not powod.strip() or powod.strip() == "—":
+            B(f"docs/strona.md ## Rozliczenie kompletności: {poz!r} — "
+              f"{'użyte bez miejsca w HTML' if stan == 'użyte' else 'zastrzeżenie bez powodu'} (reguła 12)")
+    sloty_mapy = [bare(r["Slot"]) for r in mapa]
+    bez_obrazu = {bare(r["Slot"]) for r in mapa if r["ID wyniku / bez obrazu"].startswith("—")}
+    for slot in sloty_mapy:
+        pasujace = [w_ for w_ in wiersze_rozl if slot in rozwin(w_[0])]
+        if not pasujace:
+            B(f"docs/strona.md ## Rozliczenie kompletności: slot {slot} bez wiersza "
+              "(użyte albo zastrzeżenie — reguła 12)")
+        elif len(pasujace) > 1:
+            B(f"docs/strona.md ## Rozliczenie kompletności: slot {slot} ma {len(pasujace)} wierszy "
+              "(ma być dokładnie jeden — reguła 12)")
+        elif pasujace[0][1] == "użyte" and slot in bez_obrazu:
+            B(f"docs/strona.md ## Rozliczenie kompletności: slot {slot} oznaczony „użyte”, "
+              "a manifest mówi „bez obrazu”")
+    for wym in wymagania_styl.values():
+        pasujace = [w_ for w_ in wiersze_rozl if any(s in w_[0].lower() for s in wym["szukaj"])]
+        if not pasujace:
+            B(f"docs/strona.md ## Rozliczenie kompletności: wymaganie wizualne styl.md — "
+              f"{wym['etykieta']} — bez wiersza (użyte albo zastrzeżenie — reguła 12)")
+        elif len(pasujace) > 1:
+            B(f"docs/strona.md ## Rozliczenie kompletności: {wym['etykieta']} ma "
+              f"{len(pasujace)} wierszy (ma być dokładnie jeden — reguła 12)")
+    styl_norm = re.sub(r"\s+", " ", styl_txt.lower())
+    for poz, stan, powod in wiersze_rozl:
+        znany = any(slot in rozwin(poz) for slot in sloty_mapy) or any(
+            s in poz.lower() for wym in wymagania_styl.values() for s in wym["szukaj"])
+        if not znany:
+            fraza = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", " ", poz)).strip().lower()
+            if not fraza or fraza not in styl_norm:
+                B(f"docs/strona.md ## Rozliczenie kompletności: wiersz {poz!r} bez pozycji "
+                  "(nie jest slotem z grafiki.md ani wymaganiem ze styl.md — reguła 12)")
+    # sieroty: plik z manifestu bez żadnej referencji w HTML/CSS (R12: mozaika-4)
+    zastrzezone_tokeny: set[str] = set()
+    for poz, stan, powod in wiersze_rozl:
+        if stan == "zastrzeżenie":
+            zastrzezone_tokeny |= rozwin(poz)
+    for nazwa, r in pliki_man.items():
+        if nazwa in pliki_wskazane:
+            continue
+        id_wyn = bare(r.get("ID wyniku", "") or "")
+        slot_b = bare(r.get("Slot bazowy", "") or "")
+        if {id_wyn, slot_b} & zastrzezone_tokeny:
+            continue
+        B(f"strona/img/{nazwa} (slot {slot_b or '?'}) nie ma żadnej referencji w HTML/CSS — "
+          "sierota bez zastrzeżenia w ## Rozliczenie kompletności (reguła 12)")
+    html_raz = "\n".join(html_surowe)
+    # ornament: wiersz „użyte” musi mieć pokrycie w HTML (R14: ostylowany, nieużyty)
+    if "ornament" in wymagania_styl:
+        wiersz_orn = next((w_ for w_ in wiersze_rozl if "ornament" in w_[0].lower()), None)
+        if wiersz_orn and wiersz_orn[1] == "użyte" and not re.search(r"class=[\"'][^\"']*ornament", html_raz):
+            B("styl.md zamawia ornament i rozliczenie mówi „użyte”, a żaden element HTML "
+              "nie ma klasy z „ornament” (reguła 12; R14)")
+    # CTA nagłówka: tylko gdy styl.md go zamawia; tekst dosłownie z cudzysłowu
+    # (html-css-js.md §1; R13 — CTA bez klucza zniknął bez śladu)
+    cta = wymagania_styl.get("cta-naglowka")
+    if cta:
+        if "ui:naglowek-cta" in ui_teksty and ui_teksty["ui:naglowek-cta"] != norm_tekst(cta["tekst"]):
+            B(f"docs/strona.md ## Teksty interfejsu: ui:naglowek-cta = "
+              f"{ui_teksty['ui:naglowek-cta']!r} ≠ cudzysłów ze styl.md ({cta['tekst']!r})")
+        cta_zastrzezony = any(stan == "zastrzeżenie" and any(s in poz.lower() for s in cta["szukaj"])
+                              for poz, stan, powod in wiersze_rozl)
+        for podstrona in podstrony:
+            if podstrona not in cta_uzycia:
+                continue
+            els = cta_uzycia[podstrona]
+            if not els and not cta_zastrzezony:
+                B(f"{podstrona}: styl.md zamawia przycisk CTA w nagłówku („{cta['tekst']}”), "
+                  "a strona go nie ma (ui:naglowek-cta) — użycie albo zastrzeżenie "
+                  "w ## Rozliczenie kompletności (reguła 12)")
+            for tekst_el, w_naglowku in els:
+                if tekst_el != norm_tekst(cta["tekst"]):
+                    B(f"{podstrona}: tekst ui:naglowek-cta {tekst_el!r} ≠ cudzysłów ze styl.md "
+                      f"({cta['tekst']!r})")
+                if not w_naglowku:
+                    B(f"{podstrona}: ui:naglowek-cta poza <header> — przycisk CTA należy "
+                      "do nagłówka strony (html-css-js.md §1)")
+    else:
+        for podstrona, els in cta_uzycia.items():
+            if els:
+                B(f"{podstrona}: ui:naglowek-cta użyty, a styl.md nie zamawia przycisku CTA "
+                  "w nagłówku (html-css-js.md §1: brak zamówienia = brak przycisku)")
+    # przycisk drugorzędny: tło DOSŁOWNIE z umowy — transparent, gdy styl.md
+    # mówi „tło przezroczyste" (html-css-js.md §4; R31 — podręcznik nadpisał umowę)
+    if sec_przezroczysty:
+        sec_bloki = []
+        for blok in re.finditer(r"([^{}]+)\{([^}]*)\}", css_bez_kom):
+            for s1 in blok.group(1).split(","):
+                if s1.strip().endswith(".przycisk--drugi"):
+                    sec_bloki.append(blok.group(2))
+        przezroczysty_w_css = any(re.search(r"background(?:-color)?\s*:\s*transparent\b", b)
+                                  for b in sec_bloki)
+        if (sec_bloki or "przycisk--drugi" in html_raz) and not przezroczysty_w_css:
+            B("css: .przycisk--drugi bez background: transparent, a styl.md mówi "
+              "„tło przezroczyste” (html-css-js.md §4 — tokeny komponentu 1:1 z umową)")
 
     # ── wynik ──
     for b in bledy:

@@ -1,18 +1,22 @@
-// ===== KORPUS wyslij.php — kurs „strona przez rozmowę", korpus/1.2.0 =====
+// ===== KORPUS wyslij.php — kurs „strona przez rozmowę", korpus/1.3.0 =====
 // Od tej linii do końca pliku: ZAMROŻONY korpus. Budowa go nie edytuje —
 // lint porównuje SHA-256 tego fragmentu z kopią w skillu. Dane strony
 // (pola, teksty stanów, temat, tokeny) są w bloku $DANE nad tą linią,
 // konfiguracja hostingu (odbiorca, nadawca, kopia, limit) w
 // formularz-konfig.php (właściciel: publikacja).
 //
-// Zasady (formularz-php-instrukcja.md + review 17.08.2026):
+// Zasady (formularz-php-instrukcja.md + review 17.08.2026 + audyt 19.08.2026):
 //   From: WŁASNA domena (SPF), Reply-To: adres z formularza tylko gdy jest pole e-mail,
 //   -f jako piąty argument mail(); żadnych znaków CR/LF w nagłówkach;
 //   nazwy pól bez spacji; pusty ODBIORCA → zawsze „błąd" (503), nigdy „wysłano";
 //   post_max_size / UPLOAD_ERR_* / finfo / HEIC → „błąd" z tekstem z tresc.md;
 //   mail()=true to nie doręczenie → kopia lokalna, gdy skonfigurowana;
 //   „wysłano" TYLKO gdy mail() przyjęło — kopia to zabezpieczenie, nie substytut;
-//   skonfigurowany KOPIA_KATALOG musi być zapisywalny → inaczej błąd 500, nie /tmp.
+//   skonfigurowany KOPIA_KATALOG musi być zapisywalny → inaczej błąd 500, nie /tmp;
+//   limit IP rezerwowany w JEDNEJ transakcji flock PRZED mail() (dwa równoległe
+//   żądania nie zajmą tego samego miejsca); kopia + retencja pod jedną blokadą,
+//   podmiana logu atomowo (tmp + rename); każdy zapis sprawdzany — nieutrwalona
+//   kopia lub znacznik limitu = „błąd" (fail-closed), nigdy „wysłano".
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -116,12 +120,42 @@ function katalogDanych(): string
     // Skonfigurowany katalog musi przyjmować REALNY zapis — is_writable
     // nie wykrywa pełnego dysku ani kwoty, a cichy zjazd do /tmp ukrywałby
     // awarię kopii zgłoszeń i limitu na IP. Plik .test-zapisu niesie czas
-    // ostatniego potwierdzonego zapisu (czyta go krok „sprawdź").
+    // ostatniego potwierdzonego zapisu (czyta go kontrola ręczna po publikacji).
     if (!is_writable($katalog)
         || @file_put_contents($katalog . '/.test-zapisu', (string) time(), LOCK_EX) === false) {
         zakoncz(false, tekst('blad'), 500);
     }
     return $katalog;
+}
+
+/** Limit IP: rezerwacja miejsca w JEDNEJ transakcji flock (odczyt → decyzja →
+ *  zapis). Dwa równoległe żądania nie mogą zająć tego samego wolnego miejsca.
+ *  Nieutrwalony zapis znacznika = błąd 500 (fail-closed), nigdy wysyłka. */
+function zarezerwujMiejsceLimitu(string $plikLimitu, int $teraz): bool
+{
+    $uchwyt = @fopen($plikLimitu, 'c+');
+    if ($uchwyt === false || !flock($uchwyt, LOCK_EX)) {
+        zakoncz(false, tekst('blad'), 500);
+    }
+    $znaczniki = array_values(array_filter(
+        array_map('intval', explode(',', (string) stream_get_contents($uchwyt))),
+        static fn(int $t): bool => $t > $teraz - 3600
+    ));
+    if (count($znaczniki) >= LIMIT_NA_GODZINE) {
+        flock($uchwyt, LOCK_UN);
+        fclose($uchwyt);
+        return false;
+    }
+    $znaczniki[] = $teraz;
+    $tresc = implode(',', $znaczniki);
+    $zapisane = rewind($uchwyt) && ftruncate($uchwyt, 0)
+        && fwrite($uchwyt, $tresc) === strlen($tresc) && fflush($uchwyt);
+    flock($uchwyt, LOCK_UN);
+    fclose($uchwyt);
+    if (!$zapisane) {
+        zakoncz(false, tekst('blad'), 500);
+    }
+    return true;
 }
 
 function bajtyIni(string $klucz): int
@@ -162,7 +196,11 @@ if ($znacznik > 0 && (time() - intdiv($znacznik, 1000)) < MIN_CZAS_WYPELNIENIA) 
     zakoncz(false, tekst('blad'), 429);
 }
 
-// Limit zgłoszeń z jednego IP na godzinę.
+// Limit zgłoszeń z jednego IP na godzinę — tu tylko szybkie odrzucenie
+// (odczyt bez blokady, zanim policzymy załącznik); WIĄŻĄCA rezerwacja
+// miejsca dzieje się w jednej transakcji flock tuż przed mail()
+// (zarezerwujMiejsceLimitu) — bez niej dwa równoległe żądania mogłyby
+// oba przejść i oba wysłać pocztę.
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'nieznane');
 $plikLimitu = katalogDanych() . '/formularz-limit-' . hash('sha256', $ip) . '.txt';
 $teraz = time();
@@ -304,6 +342,12 @@ if ($zalacznik) {
 
 $temat = mb_encode_mimeheader((string) ($DANE['temat'] ?? 'Nowe zgłoszenie z formularza'), 'UTF-8', 'B');
 
+// Wiążąca rezerwacja limitu IP PRZED wysyłką (jedna transakcja flock).
+// Zajęte miejsce liczy się także przy mail()=false — to limit prób, nie doręczeń.
+if (!zarezerwujMiejsceLimitu($plikLimitu, $teraz)) {
+    zakoncz(false, tekst('blad'), 429);
+}
+
 // Piąty argument = kopertowy nadawca (Return-Path); zgodny z From → SPF „aligned".
 $wyslano = @mail($odbiorca, $temat, $cialo, implode("\r\n", $naglowki), '-f' . $nadawca);
 
@@ -315,11 +359,20 @@ if ((string) $KONFIG['KOPIA_KATALOG'] !== '') {
         'data' => date('c'), 'pola' => array_map(static fn(array $w): string => $w['wartosc'], $wartosci),
         'zalacznik' => $zalacznik ? $zalacznik['nazwa'] : null, 'ip' => $ip, 'wyslano' => $wyslano,
     ], JSON_UNESCAPED_UNICODE);
-    @file_put_contents($plikLogu, $wpis . "\n", FILE_APPEND | LOCK_EX);
-    @chmod($plikLogu, 0600);
-    // retencja przy KAŻDYM zapisie — losowe sprzątanie zostawiałoby wpisy
-    // bezterminowo przy małym ruchu, a notka obiecuje konkretny okres
-    if (is_file($plikLogu)) {
+    // Append i retencja w JEDNEJ transakcji — inaczej równoległy append może
+    // zostać zgubiony przez rewrite retencji. Blokada na osobnym pliku .lock,
+    // bo rename podmienia inode i flock na samym logu przestałby chronić.
+    $blokada = @fopen($plikLogu . '.lock', 'c');
+    $utrwalone = $wpis !== false && $blokada !== false && flock($blokada, LOCK_EX);
+    if ($utrwalone) {
+        $utrwalone = @file_put_contents($plikLogu, $wpis . "\n", FILE_APPEND) !== false;
+        @chmod($plikLogu, 0600);
+    }
+    if ($utrwalone) {
+        // retencja przy KAŻDYM zapisie — losowe sprzątanie zostawiałoby wpisy
+        // bezterminowo przy małym ruchu, a notka obiecuje konkretny okres;
+        // podmiana atomowa (tmp + rename): czytelnik nigdy nie zobaczy
+        // logu w połowie zapisu, awaria w trakcie nie gubi wpisów
         $granicaCzasu = time() - ((int) $KONFIG['RETENCJA_DNI'] * 86400);
         $zachowane = [];
         foreach (file($plikLogu, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $l) {
@@ -328,12 +381,21 @@ if ((string) $KONFIG['KOPIA_KATALOG'] !== '') {
                 $zachowane[] = $l;
             }
         }
-        @file_put_contents($plikLogu, implode("\n", $zachowane) . "\n", LOCK_EX);
+        $tmp = $plikLogu . '.tmp';
+        $utrwalone = @file_put_contents($tmp, implode("\n", $zachowane) . "\n") !== false
+            && @chmod($tmp, 0600)
+            && @rename($tmp, $plikLogu);
+    }
+    if ($blokada !== false) {
+        flock($blokada, LOCK_UN);
+        fclose($blokada);
+    }
+    // Fail-closed: kopia to obietnica wobec właściciela — bez utrwalonego
+    // wpisu nie wolno ogłosić sukcesu, nawet gdy mail() przyjęło wiadomość.
+    if (!$utrwalone) {
+        zakoncz(false, tekst('blad'), 500);
     }
 }
-
-$znaczniki[] = $teraz;
-@file_put_contents($plikLimitu, implode(',', $znaczniki), LOCK_EX);
 
 // ───────────────────────── odpowiedź ─────────────────────────
 

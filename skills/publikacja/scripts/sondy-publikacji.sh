@@ -1,10 +1,10 @@
 #!/bin/bash
-# ===== SONDY PUBLIKACJI — kurs „strona przez rozmowę", sondy/1.0.0 =====
+# ===== SONDY PUBLIKACJI — kurs „strona przez rozmowę", sondy/1.2.0 =====
 # Bezpieczne kontrole żywej strony po wgraniu. ŻADNA sonda nie osiąga
-# mail() w korpusie 1.1.0: honeypot i pułapka czasowa _ts kończą się
+# mail() w korpusie 1.3.0: honeypot i pułapka czasowa _ts kończą się
 # przed wysyłką, błędy walidacji też. Skrypt NIE zawiera trybu
 # „poprawny POST" — jedno prawdziwe doręczenie wykonuje skill osobno,
-# po zgodzie just-in-time, nigdy stąd.
+# skryptem test-doreczenia.sh, po zgodzie just-in-time, nigdy stąd.
 #
 # Wszystkie parametry pochodzą z docs/strona.md (manifest) — nic
 # z persony na sztywno. Użycie:
@@ -16,7 +16,16 @@
 #      --pole imie="Anna" --pole telefon="600 100 200" \
 #      --wymagane telefon --pole-crlf imie \
 #      --honeypot firma_www --zalacznik zdjecie --limit-b 5242880] \
-#     [--host <dodatkowy dozwolony host>]
+#     [--host <dodatkowy dozwolony host>] [--demo]
+#
+# --demo (strona demonstracyjna, wariant „crawlable + noindex"):
+#   robots.txt BEZ blankietowego „Disallow: /" (crawler musi móc wejść
+#   i ZOBACZYĆ noindex), sitemap.xml NIE istnieje (404 — demo nie
+#   zgłasza URL-i do wyszukiwarki), każda podstrona niesie noindex
+#   (nagłówek X-Robots-Tag albo <meta name="robots">). Bez --demo
+#   (publikacja docelowa): robots + sitemapa wymieniająca podstrony
+#   + marker publikacja:canonical wypełniony <link rel="canonical">
+#   na każdej podstronie (pusty marker na żywej stronie = objaw R40).
 #
 # Kody: 0 = wszystkie sondy OK; 1 = co najmniej jedna BŁĄD.
 # (bez set -u: puste tablice na bash 3.2/macOS wywalałyby skrypt)
@@ -29,7 +38,7 @@ URL="${URL%/}"
 # JSON-LD, przeglądarka nie wykonuje do niego żadnego żądania
 HTMLE=(); MARKERY=(); POLA_N=(); POLA_W=(); HOSTY_OK=("wa.me" "schema.org")
 PHP_SCIEZKA=""; KONFIG_SCIEZKA=""; WYMAGANE=""; POLE_CRLF=""
-HONEYPOT=""; ZALACZNIK=""; LIMIT_B=""
+HONEYPOT=""; ZALACZNIK=""; LIMIT_B=""; DEMO=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,6 +53,7 @@ while [ $# -gt 0 ]; do
     --zalacznik) ZALACZNIK="$2"; shift 2 ;;
     --limit-b)  LIMIT_B="$2"; shift 2 ;;
     --host)     HOSTY_OK+=("$2"); shift 2 ;;
+    --demo)     DEMO=1; shift ;;
     *) echo "BŁĄD użycie: nieznana opcja $1"; exit 1 ;;
   esac
 done
@@ -94,17 +104,57 @@ for m in "${MARKERY[@]}"; do
     || wynik blad "marker $nazwa wypełniony" "$ile_jest/$ile_oczek"
 done
 
-# ── 2. robots + sitemap (każda podstrona wymieniona) ──
+# ── 1b. canonical (tylko publikacja docelowa): marker publikacja:canonical
+#        w <head> każdej podstrony wypełniony <link rel="canonical"> we
+#        własnej domenie — pusty marker to powtórka objawu R40 ──
+if [ -z "$DEMO" ]; then
+  for h in "${HTMLE[@]}"; do
+    pobierz "$URL/$h?v=$V" "$TMP/canon.html" >/dev/null 2>&1
+    tresc=$(perl -0777 -ne '
+      print $1 if /<!--\s*publikacja:canonical\s*-->(.*?)<!--\s*\/publikacja:canonical\s*-->/s' "$TMP/canon.html")
+    if printf '%s' "$tresc" | grep -Eqi '<link[^>]+rel=.canonical' \
+       && printf '%s' "$tresc" | grep -Eqi 'href=.https?://'"$HOST_WLASNY"; then
+      wynik ok "$h: canonical wypełniony we własnej domenie"
+    elif printf '%s' "$tresc" | grep -q '[^[:space:]]'; then
+      wynik blad "$h: canonical wypełniony we własnej domenie" "marker ma treść, ale bez <link rel=\"canonical\"> z hostem $HOST_WLASNY"
+    else
+      wynik blad "$h: canonical wypełniony we własnej domenie" "marker pusty albo nieobecny (objaw R40)"
+    fi
+  done
+fi
+
+# ── 2. robots + sitemap (docelowa: sitemap wymienia podstrony; --demo: crawlable+noindex, bez sitemapy) ──
 meta=$(pobierz "$URL/robots.txt?v=$V" "$TMP/robots.txt"); kod="${meta%% *}"
 [ "$kod" = 200 ] && wynik ok "robots.txt = 200" || wynik blad "robots.txt = 200" "kod $kod"
-meta=$(pobierz "$URL/sitemap.xml?v=$V" "$TMP/sitemap.xml"); kod="${meta%% *}"
-if [ "$kod" = 200 ]; then
-  wynik ok "sitemap.xml = 200"
+if [ -n "$DEMO" ]; then
+  # demo: crawler MUSI móc wejść (blankietowy Disallow zasłoniłby noindex)
+  if grep -Eq '^[[:space:]]*Disallow:[[:space:]]*/[[:space:]]*$' "$TMP/robots.txt"; then
+    wynik blad "robots.txt bez „Disallow: /” (demo)" "blankietowy Disallow — crawler nie zobaczy noindex"
+  else
+    wynik ok "robots.txt bez „Disallow: /” (demo)"
+  fi
+  meta=$(pobierz "$URL/sitemap.xml?v=$V" "$TMP/sitemap.xml"); kod="${meta%% *}"
+  [ "$kod" = 404 ] && wynik ok "sitemap.xml nie istnieje (demo) = 404" \
+    || wynik blad "sitemap.xml nie istnieje (demo) = 404" "kod $kod — demo nie zgłasza URL-i do wyszukiwarki"
   for h in "${HTMLE[@]}"; do
-    grep -q "$h" "$TMP/sitemap.xml" && wynik ok "sitemap zawiera $h" \
-      || wynik blad "sitemap zawiera $h" "brak wpisu"
+    curl -sS -o "$TMP/noindex.html" -D "$TMP/naglowki.txt" --max-time 30 "$URL/$h?v=$V" 2>/dev/null
+    if grep -qi '^x-robots-tag:.*noindex' "$TMP/naglowki.txt" \
+       || grep -Eqi '<meta[^>]+name=.robots.[^>]+noindex' "$TMP/noindex.html"; then
+      wynik ok "$h: noindex widoczny dla crawlera"
+    else
+      wynik blad "$h: noindex widoczny dla crawlera" "brak X-Robots-Tag i meta robots noindex"
+    fi
   done
-else wynik blad "sitemap.xml = 200" "kod $kod"; fi
+else
+  meta=$(pobierz "$URL/sitemap.xml?v=$V" "$TMP/sitemap.xml"); kod="${meta%% *}"
+  if [ "$kod" = 200 ]; then
+    wynik ok "sitemap.xml = 200"
+    for h in "${HTMLE[@]}"; do
+      grep -q "$h" "$TMP/sitemap.xml" && wynik ok "sitemap zawiera $h" \
+        || wynik blad "sitemap zawiera $h" "brak wpisu"
+    done
+  else wynik blad "sitemap.xml = 200" "kod $kod"; fi
+fi
 
 # ── 3. formularz (tylko gdy --php) — wszystkie sondy kończą się przed mail() ──
 if [ -n "$PHP_SCIEZKA" ]; then

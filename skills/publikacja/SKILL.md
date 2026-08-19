@@ -33,15 +33,23 @@ między wywołaniami narzędzi** — w trakcie pracy wolno Ci powiedzieć
 **wyłącznie** jedno z czterech zdań: „przygotowuję pliki do wgrania",
 „wgrywam stronę", „sprawdzam stronę pod jej adresem", „czekam, aż nowy
 adres zacznie działać — to może potrwać do kilku godzin" — albo nic.
-Nie relacjonuj, co czytasz ani co przechodzi kontrolę. **Nie pisz
-notatek dla siebie** ani po angielsku — plany i wnioski zostają
-w myśleniu.
+Nie relacjonuj, co czytasz ani co przechodzi kontrolę. **Każde inne
+zdanie widoczne dla kursanta — poza pytaniami, otwarciem
+i zamknięciem — jest naruszeniem** i podlega automatycznej kontroli
+harnessu (`kurs/testy-plugin/kontrola-komunikatow.py`); żywa próba
+19.08: relacja o stanie konta i wynikach kontroli wyciekła dokładnie
+tą drogą. **Nie pisz notatek dla siebie** ani po angielsku — plany
+i wnioski zostają w myśleniu.
 
 Publikacja jest **jedynym krokiem łańcucha z konieczną rozmową
 merytoryczną**: pyta o adres strony, skrzynkę i zgody, bo tego nie ma
 w plikach — i o NIC, co w plikach jest (treść, wygląd, pliki strony
 stoją w umowach i protokole). Pytania zadawaj **klikanymi opcjami**
-(AskUserQuestion), jedno pytanie = jeden temat, opcje po ludzku
+(AskUserQuestion) — reguła twarda: **jedno wywołanie AskUserQuestion =
+jeden obiekt pytania = jeden temat**. Adres, skrzynka, zgoda na test,
+potwierdzenie administratora i zasady demo to zawsze OSOBNE wywołania
+(żywa próba 19.08: cztery tematy w jednym dialogu — kursantka klika
+„dalej" bez rozumienia zgód o różnym ciężarze). Opcje po ludzku
 z rekomendacją wyliczoną ze stanu konta.
 
 **Pliki `.md` (`docs/status.md`, `docs/strona.md`) zapisujesz
@@ -58,7 +66,8 @@ wywołaniu. Bash/Python służą do skryptu sond, hashów
 Wynik: żywa strona pod publicznym adresem + rekord `## Publikacja`
 w `docs/strona.md` (wg [references/format-strona.md](references/format-strona.md))
 + `status.md`: `publikacja: zakończony` (albo
-`zakończony_bez_formularza`), `następny_krok_kursu: sprawdź`.
+`zakończony_bez_formularza`), `następny_krok_kursu: —` (publikacja
+jest ostatnim krokiem kursu).
 
 ## Pliki i narzędzia
 
@@ -78,7 +87,8 @@ MCP/hPanel/operator/stop, zakup, DNS/SPF, deploy, kwarantanna),
 [references/sondy.md](references/sondy.md) (zestaw sond, testowe
 doręczenie), [references/notka.md](references/notka.md) (szablon notki),
 [references/format-strona.md](references/format-strona.md) (kontrakt
-protokołu). Skrypt: `scripts/sondy-publikacji.sh` (kopia cmp
+protokołu). Skrypty: `scripts/sondy-publikacji.sh`
+i `scripts/test-doreczenia.sh` (kopie cmp
 w `kurs/narzedzia-publikacja/` — rozjazd = nie uruchamiaj). Ścieżka
 skilla = `{baseDir}`.
 
@@ -159,7 +169,8 @@ bez żadnych zmian. Z odczytu wylicz rekomendację adresu.
 
 ### 2. Runda pytań — klikane, każda odpowiedź od razu do rekordu
 
-1. **Adres strony** — rozgałęzione, bo to cztery fakty naraz:
+1. **Adres strony** — cztery fakty do ustalenia; każdy, którego nie
+   rozstrzygnie odczyt, to OSOBNE wywołanie z jednym pytaniem:
    (a) jaki dokładnie adres; (b) czy kursant nim zarządza i gdzie
    (u nas / gdzie indziej / nie wie); (c) czy dziś coś pod nim działa
    — **sprawdź sam** bezpiecznym odczytem (curl/DNS read-only), pytaj
@@ -181,7 +192,10 @@ bez żadnych zmian. Z odczytu wylicz rekomendację adresu.
 4. **Notka o prywatności**: przeczytaj `dane-formalne.md`, napisz
    treści wg notka.md, pokaż kursantowi TYLKO dane firmy do
    potwierdzenia („administratorem będzie: <nazwa, adres> — zgadza
-   się?"). Bez żargonu RODO.
+   się?"). To potwierdzenie to OSOBNY klik: osobne wywołanie z jednym
+   pytaniem o nazwę i adres administratora, niedoklejane do zasad demo
+   ani żadnego innego tematu (żywa próba 19.08: zginęło w dialogu
+   wielotematycznym). Bez żargonu RODO.
 
 Strona bez formularza: pytania 2–3 pomijasz (nie ma skrzynki), notka
 w wersji „strona nie zbiera danych".
@@ -195,10 +209,19 @@ w wersji „strona nie zbiera danych".
    ini minus narzut multipart — wartości odczytane), `.htaccess`
    (HTML max-age 600, statyczne 30 dni, brak listingu, **blokada GET
    na `formularz-konfig.php`**), `robots.txt`, `sitemap.xml` (URL-e
-   z wierszy HTML manifestu), treści OBU typów markerów. Po markerach:
-   hashe HTML przeliczone w wierszach `budowa`, hashe treści markerów
-   do rekordu. `## Pliki`: wiersze `publikacja` + atomowe przejęcie
-   konfigu. `punkt_wznowienia: publikacja — konfig`.
+   z wierszy HTML manifestu; **sitemapa TYLKO dla publikacji
+   docelowej** — strona demo jej nie ma, patrz gałąź demo w sytuacjach
+   brzegowych), treści WSZYSTKICH TRZECH typów markerów
+   (format-strona.md, reguła 8): `publikacja:prywatnosc`,
+   `publikacja:nota-formularz` oraz `publikacja:canonical` — pusty
+   marker w `<head>` każdej podstrony wypełniasz teraz, po znaniu
+   domeny, wpisem `<link rel="canonical" href="<ustalony adres tej
+   podstrony>">`; rozliczenie w `### Realizacja` pod ID
+   `pub-canonical`. Po markerach: hashe HTML przeliczone w wierszach
+   `budowa`, hashe treści wszystkich trzech markerów (w tym
+   `canonical <hash treści>`) do pola `markery` rekordu
+   `## Publikacja`. `## Pliki`: wiersze `publikacja` + atomowe
+   przejęcie konfigu. `punkt_wznowienia: publikacja — konfig`.
 3. **SPF** (tylko domena z pocztą formularza): algorytm merge
    z hostinger.md — odczyt strefy, migawka, jeden diff po ludzku,
    jedna zgoda, zapis, read-back. `punkt_wznowienia: publikacja — dns`.
@@ -214,8 +237,16 @@ w wersji „strona nie zbiera danych".
    wyłączony do potwierdzenia zapisu.
 6. **Testowe doręczenie**: klikana zgoda just-in-time (zamaskowany
    odbiorca, adres strony, syntetyczne pola, jeden załącznik, „to
-   będzie jedyna prawdziwa wiadomość testowa") → jeden poprawny POST →
-   pytanie „doszła? (sprawdź też spam)". Potwierdzone → `doręczenie:
+   będzie jedyna prawdziwa wiadomość testowa"; opcja odmowy opisuje
+   PRAWDZIWY skutek — „zatrzymamy publikację albo wrócimy po wersję
+   strony bez formularza", NIGDY „publikacja zamknie się bez tego
+   potwierdzenia": zamknięcie z aktywnym formularzem bez doręczenia
+   jest nielegalne, zasada 5) → POST wykonujesz WYŁĄCZNIE skryptem
+   `scripts/test-doreczenia.sh` — jedna komenda: dokładnie jeden
+   poprawny POST, zwraca status HTTP i body; trwały marker w `docs/`
+   pilnuje budżetu i drugą próbę odmawia PRZED transportem (żywa próba
+   19.08: dwa ręczne POST-y = dwa prawdziwe doręczenia) → pytanie
+   „doszła? (sprawdź też spam)". Potwierdzone → `doręczenie:
    potwierdzone <data>`. Nie doszła → sprawdź SPF, zapisz `NIE
    ZMIERZONO (<powód>)`, NIE zamykaj na `zakończony`.
 7. **Protokół i status**: `### Realizacja` w `## Dla publikacji`
@@ -223,8 +254,10 @@ w wersji „strona nie zbiera danych".
    pozycja bez pokrycia = `pominięto — brak tego twierdzenia/zasobu na
    stronie`, nigdy fikcyjne OK), rekord `## Publikacja` w komplecie
    (`stan: opublikowana`, `opublikowano:`, `### Dla sprawdź`
-   wypełnione), `status.md`: `publikacja: zakończony`,
-   `punkt_wznowienia: —`, `następny_krok_kursu: sprawdź`.
+   wypełnione — to macierz kontroli ręcznej na żądanie kursanta, nie
+   zapowiedź kolejnego skilla), `status.md`: `publikacja: zakończony`,
+   `punkt_wznowienia: —`, `następny_krok_kursu: —` (koniec łańcucha
+   kursu — niczego dalej nie obiecuj).
 
 ### 4. Zamknięcie — rozmowa
 
@@ -270,8 +303,9 @@ w wersji „strona nie zbiera danych".
   zniknęło, dlaczego, jak odtworzono). Dotyczy także adresów innych
   witryn kursanta naprawianych przy okazji — nigdy bez zgody i wpisu.
 
-„Sprawdź" (krok 7) może wykryć potrzebę tych trybów — wykonujesz je
-tylko ty, na prośbę kursanta.
+Kontrola ręczna na żądanie kursanta (wg macierzy `### Dla sprawdź`
+w protokole) może wykryć potrzebę tych trybów — wykonujesz je tylko
+ty, na prośbę kursanta.
 
 ## Sytuacje brzegowe
 
@@ -289,7 +323,7 @@ tylko ty, na prośbę kursanta.
 | przerwanie w dowolnym punkcie | wznowienie z `## Publikacja` + `punkt_wznowienia` — nigdy z pamięci rozmowy |
 | Windows | gałąź `untested` jak w budowie: jawny dług, `w_toku` |
 | kursant w trakcie prosi o zmianę treści/wyglądu | „zanotowałem — najpierw dokończę publikację, potem przejdziemy przez «zmień …» i «wgraj zmiany»" |
-| publikowana strona to persona/demo (firma fikcyjna) | gałąź wiążąca: w notce RZECZYWISTY opiekun zgłoszeń (nie fikcyjna firma jako jedyny adresat), zdanie „formularz działa testowo — zgłoszenia trafiają do opiekuna" widoczne, robots Disallow + `X-Robots-Tag: noindex, nofollow`, ustalony finał (termin zdjęcia ALBO świadoma decyzja „zostaje, formularz stale obsługiwany") zapisany w rekordzie — bez finału status najwyżej `w_toku` |
+| publikowana strona to persona/demo (firma fikcyjna) | gałąź wiążąca: w notce RZECZYWISTY opiekun zgłoszeń (nie fikcyjna firma jako jedyny adresat), zdanie „formularz działa testowo — zgłoszenia trafiają do opiekuna" widoczne, zakaz indeksowania przez `X-Robots-Tag: noindex, nofollow` (`.htaccess`) przy `robots.txt` BEZ `Disallow: /` (crawler musi móc wejść i zobaczyć noindex — zablokowany go nie zobaczy) i BEZ `sitemap.xml` (nie zgłasza się adresów, których nie chce się indeksować), ustalony finał (termin zdjęcia ALBO świadoma decyzja „zostaje, formularz stale obsługiwany") zapisany w rekordzie — bez finału status najwyżej `w_toku` |
 
 ## Czego ten skill NIE robi
 
@@ -307,5 +341,6 @@ tylko ty, na prośbę kursanta.
 - nie wgrywa niczego spoza manifestu (`.env` i klucze NIGDY); nie
   zapisuje jawnego `ODBIORCA` poza `formularz-konfig.php`
 - nie czyta `docs/grafiki/` ani `.env`; `dane-formalne.md` tylko czyta
-- nie mierzy cyklicznie (to „sprawdź") i nie obiecuje „zgodności
+- nie mierzy cyklicznie (pomiary po publikacji to kontrola ręczna na
+  żądanie wg macierzy `### Dla sprawdź`) i nie obiecuje „zgodności
   z RODO"

@@ -34,6 +34,9 @@ razem przed publikacją strony.*
 Sekcja „Dane formalne" w firma.md zawiera tylko wzmiankę „dane formalne
 zebrane" (+ ewentualnie forma działalności) — konkrety (NIP, adresy) żyją
 w `docs/dane-formalne.md`, którego nie czytają styl, copy ani grafiki.
+Publiczny e-mail kontaktowy to co innego: jawny fakt jak telefon — stoi
+w sekcji „Kontakt i umawianie", z zaznaczeniem, że to adres świadomie
+publikowany na stronie. Teksty biorą e-mail wyłącznie stamtąd.
 
 Sekcja „Do domknięcia" to zebrane w jednym miejscu wszystkie otwarte
 pozycje — każda z wagą:

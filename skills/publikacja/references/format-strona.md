@@ -4,7 +4,7 @@
 rozszerzony 18.08.2026 o kontrakt publikacji (rekord `## Publikacja`,
 realizacja wymagań, markery, własność przy edycji markerów — po review
 projektu publikacji). Kanoniczny kontrakt między skillem budowa
-a skillami publikacja i sprawdź (oraz samą budową w trybie
+a skillem publikacja (oraz samą budową w trybie
 aktualizacji/odświeżenia). Skille budowa i publikacja vendorują kopie
 do swoich `references/`; przy zmianie formatu aktualizuj wszystkie
 trzy pliki (`cmp` musi przechodzić). Kontrakt samego katalogu `strona/` (co ma być w HTML/CSS/JS)
@@ -23,7 +23,8 @@ Mały plik techniczny — kursantowi o nim nie opowiadamy.
   (`styl.md`, `tresc.md`, `grafiki.md`) — wskazuje je kluczami.
 - Budowa jest właścicielem pliku i jedynym, kto pisze sekcje `## Wejścia`,
   `## Pliki` (wiersze `budowa`), `## Mapa sekcji`, `## Teksty interfejsu`,
-  `## Fonty`, `## Ikony`, `## Weryfikacja`, `## Otwarte`.
+  `## Fonty`, `## Ikony`, `## Weryfikacja`, `## Rozliczenie
+  kompletności`, `## Otwarte`.
 - Publikacja **dopisuje**: wiersze `## Pliki` z właścicielem `publikacja`
   (`.htaccess`, `robots.txt`, `sitemap.xml`, `formularz-konfig.php`
   po ustawieniu wartości), prowadzi sekcję `## Publikacja` (rekord
@@ -33,8 +34,10 @@ Mały plik techniczny — kursantowi o nim nie opowiadamy.
   i hash w ISTNIEJĄCYM wierszu `budowa` (właściciel bez zmian), a hashe
   samej treści markerów zapisuje w `## Publikacja`. Poza tym nie
   zmienia sekcji budowy.
-- Sprawdź (osobny rytuał) dopisuje kolejne wpisy do `## Weryfikacja`
-  z adresem żywej strony; nie zmienia reszty.
+- Kontrola ręczna żywej strony (wykonywana na życzenie kursanta wg
+  `### Dla sprawdź` — nie jest osobnym skillem ani krokiem kursu)
+  dopisuje kolejne wpisy do `## Weryfikacja` z adresem żywej strony;
+  nie zmienia reszty.
 - Pliki `.md` — wyłącznie narzędziami Edit/Write; zapis atomowy = Write
   całej treści w jednym wywołaniu, nigdy plik tymczasowy przez Bash,
   `python3 -`, `sed -i`, `cat >>`.
@@ -116,10 +119,12 @@ Mały plik techniczny — kursantowi o nim nie opowiadamy.
    Budowa nie wykonuje żadnego wymagania.
 7. Wartości hash: pełny SHA-256 małymi literami, goły tekst (bez
    odwrotnych apostrofów). Daty `RRRR-MM-DD`. Wagi w bajtach.
-8. **Markery `publikacja:*` mają dwa typy i cardinality z protokołu**:
-   `publikacja:prywatnosc` (stopka — na każdej podstronie)
-   i `publikacja:nota-formularz` (przy formularzu — tylko na
-   podstronach z formularzem). Liczbę i rozmieszczenie czyta się
+8. **Markery `publikacja:*` mają trzy typy i cardinality z protokołu**:
+   `publikacja:prywatnosc` (stopka — na każdej podstronie),
+   `publikacja:nota-formularz` (przy formularzu — tylko na
+   podstronach z formularzem) i `publikacja:canonical` (w `<head>`
+   każdej podstrony — budowa zostawia pusty, publikacja wypełnia
+   `<link rel="canonical">` po znaniu domeny). Liczbę i rozmieszczenie czyta się
    z `## Mapa sekcji`, nigdy „na sztywno" (nie „4 URL"); komplet inny
    niż oczekiwany blokuje deploy publikacji. `sitemap.xml` generuje
    się z wierszy HTML w `## Pliki`, nie z liczby.
@@ -133,6 +138,32 @@ Mały plik techniczny — kursantowi o nim nie opowiadamy.
     zgód `## Publikacja` (data + dokładny zakres + wynik). Wznowienie
     po przerwaniu czyta stan wyłącznie z rekordu, nigdy z pamięci
     rozmowy.
+11. **Nagłówki i pola protokołu są literalne.** Każdy nagłówek
+    `##`/`###` w `docs/strona.md` brzmi dokładnie jak w szkielecie —
+    bez dopisków, nawiasów i wariantów (`### Zgody`, nigdy `### Zgody
+    (runda pytań)` — próba 2); nagłówek albo pole spoza szkieletu =
+    błąd lintu. Jedyne legalne nagłówki spoza szkieletu to te nazwane
+    w regułach: `## Poprzednia wersja` (tymczasowy, reguła 2)
+    i `### Realizacja (historia)` (reguła 6). Każde pole ma jednego
+    właściciela: pola nagłówka protokołu (`schema`, `zbudowane`,
+    `system`, `narzędzia`, `podgląd`) pisze wyłącznie budowa, każde
+    pole rekordu `## Publikacja` — wyłącznie publikacja.
+12. **`## Rozliczenie kompletności` domyka sloty i wymagania wizualne.**
+    Każdy slot z `## Mapa użycia` w `grafiki.md` i każde wymaganie
+    wizualne ze `styl.md` (elementy nagłówka — w tym CTA, ornament,
+    favicon, dolny pasek itp.; pozycje budowa wypisuje z umowy) ma
+    dokładnie jeden wiersz ze stanem `użyte` (z miejscem w HTML)
+    **albo** `zastrzeżenie` (z powodem). Pozycja bez wiersza, wiersz
+    bez pozycji albo `zastrzeżenie` bez powodu = błąd lintu — nic nie
+    znika po cichu (próba 2: `mozaika-4`, ornament i CTA nagłówka
+    wypadły bez śladu).
+13. **Licznik pętli zapisuje trzy liczby** pod tabelą `## Weryfikacja`:
+    `Pętle: <pełne> (linty: <N>, klastry korekt: <M>; poprawki: <co>)`.
+    Definicje (wiążące dla budowy i harnessu): *lint pass* = jedno
+    uruchomienie `sprawdz-strone.py` (albo jedna pełna lista ręczna);
+    *klaster korekt* = nieprzerwana sekwencja poprawek plików między
+    dwoma lintami; *pełna pętla* = lint + pomiar DOM + ogląd. Limit 3
+    z podręcznika budowy dotyczy wyłącznie pełnych pętli.
 
 ## Szkielet
 
@@ -184,7 +215,7 @@ w skillu budowy <wersja>.
 
 | Podstrona | Kolejność | Sekcja (id) | Archetyp | Rola / priorytet | Teksty (klucze) | Wariant | Obraz / wideo (slot → ID wyniku) | Uwagi wykonania |
 |---|---:|---|---|---|---|---|---|---|
-| index.html | 0 | @head | — | — | tresc:index.html#wyszukiwarka.tytul, .opis | — | layout-favicon-32/180/512 → favicon-32/180/512 | JSON-LD: wspolne:nazwa, wspolne:telefon, wspolne:teren |
+| index.html | 0 | @head | — | — | tresc:index.html#wyszukiwarka.tytul, .opis | — | layout-favicon-32/180/512 → favicon-32/180/512 | JSON-LD: wspolne:nazwa, wspolne:telefon, wspolne:teren; marker publikacja:canonical (pusty) |
 | index.html | 1 | @layout nagłówek | — | logo: dekoracja | wspolne:nazwa (alt logo z tresc) | — | layout-logo → logo-naglowek | skip link ui:przewin-do-tresci; menu ui:menu-otworz/ui:menu-zamknij |
 | index.html | 10 | otwarcie | split-asymetryczny | dowod / 1; usluga; kontakt | tresc:index.html#otwarcie.naglowek, .akapit.1, .akapit.2, .przycisk.1, .przycisk.2 | — | index-otwarcie-media → img-naroznik-bezowy (fetchpriority=high); index-otwarcie-tlo-wideo → wideo (poster poster-tlo-otwarcie, aria-hidden, ui:wideo-pauza/ui:wideo-wznow) | cel telefon → tel:+48600123456; cel cennik → uslugi.html#cennik; kontrast na wideo: rachunek warstwy 0,72 → 4,9:1 |
 | index.html | 20 | jak-to-dziala | proces-krokowy | — | tresc:index.html#jak-to-dziala.naglowek, .lista.1–3, .przycisk.1 | — | index-jak-to-dziala-ilustracja → ilu-jak-to-dziala | pole 3:2, plik 2:1 → object-fit: contain |
@@ -227,7 +258,7 @@ w skillu budowy <wersja>.
 
 | Nazwa | Gdzie | Pochodzenie |
 |---|---|---|
-| sluchawka | dolny pasek „Zadzwoń", kanaly | własna (SVG liniowe 24×24, kreska 2) |
+| sluchawka | dolny pasek „Zadzwoń", kanaly | własna (SVG liniowe 24×24, kreska 2 — wartość ze styl.md, jedna dla wszystkich ikon) |
 | dymek | dolny pasek „Napisz", kanaly | własna |
 | menu, zamknij, pauza, wznow, strzalka | interfejs | własna |
 <!-- awaryjnie: Tabler/Lucide + licencja -->
@@ -255,9 +286,23 @@ Serwer: `ruby -run -e httpd . -p 8788` z folderu projektu (Bash, tło). Data: 20
 | formularz: walidacja + fokus/aria-invalid; POST → stan „błąd" | — | OK | — | OK | OK |
 | ścieżka HTML/PHP formularza (bez JS) | — | — | — | — | NIE ZMIERZONO (publikacja) |
 | lint sprawdz-strone.py | — | — | — | — | 0 błędów, N ostrzeżeń |
-| ogląd zrzutów (mobile 375, desktop 1440, po przewinięciu) | — | OK | — | OK | OK |
+| ogląd zrzutów (pełna macierz: każda podstrona × 375 i 1440, po fonts.ready i po reveal) | — | OK | — | OK | OK |
 
-Pętle: 2 (poprawki: <co>).
+Pętle: 2 (linty: 3, klastry korekt: 2; poprawki: <co>).
+
+## Rozliczenie kompletności
+<!-- każdy slot grafik i każde wymaganie wizualne styl.md: użycie albo jawne zastrzeżenie (reguła 12) -->
+
+| Pozycja (slot / wymaganie `styl.md`) | Stan | Gdzie / powód |
+|---|---|---|
+| layout-favicon-32/180/512 | użyte | @head każdej podstrony |
+| layout-logo | użyte | nagłówek każdej podstrony |
+| layout-stopka-logo | użyte | stopka każdej podstrony |
+| index-otwarcie-media | użyte | index.html #otwarcie |
+| index-otwarcie-tlo-wideo (+ poster) | użyte | index.html #otwarcie |
+| index-jak-to-dziala-ilustracja | użyte | index.html #jak-to-dziala |
+| dolny pasek „Zadzwoń"/„Napisz" (rozstrzygnięcia układowe) | użyte | każda podstrona, `.pasek` |
+| ornament (## Grafika i ikony) | zastrzeżenie | brak motywu w manifeście grafik — wpis w ## Otwarte |
 
 ## Dla publikacji
 <!-- wymagania pisze budowa (stabilne ID); realizację prowadzi publikacja -->
@@ -280,9 +325,11 @@ Pętle: 2 (poprawki: <co>).
       listingu, blokada GET na `formularz-konfig.php`), `robots.txt`,
       `sitemap.xml` z domeną — po utworzeniu wiersze `## Pliki`
       z właścicielem `publikacja` (budowa ich nie ruszy)
-- [ ] (pub-canonical) `<link rel="canonical">` i `og:*` — **celowo
-      brak** (domena nieznana w budowie); nie dopisuj ich do HTML
-      (HTML należy do budowy); adres strony żyje w `sitemap.xml`
+- [ ] (pub-canonical) canonical: brak — uzupełnia publikacja po znaniu
+      domeny: `<link rel="canonical">` do markera `publikacja:canonical`
+      w `<head>` każdej podstrony (budowa zostawia marker pusty
+      i przenosi go przy przebudowie jak pozostałe markery); `og:*` —
+      celowo brak; adres strony żyje też w `sitemap.xml`
       i `## Publikacja`
 - [ ] (pub-ai) oznaczenie treści AI (manifest: <lista wygenerowanych>)
       — decyzja i ewentualna notka
@@ -310,7 +357,7 @@ dns: — | Hostinger — strefa <domena> | zewnętrzny (<operator>)
 php: — | <wersja>; upload_max_filesize <wartość>; post_max_size <wartość> (odczyt <data>)
 deploy: — | <data>, archiwum <nazwa> (<N> plików = manifest), manifest <hash spisu>, SHA-256 archiwum <hash>, id <id | brak_id>; pakiet odwrotu: <trwała ścieżka | odtwarzalny z manifestu>; historia poprzednich deployów
 formularz: — | ODBIORCA <maska>; NADAWCA <adres>; KOPIA_KATALOG <ścieżka>; LIMIT <B>; RETENCJA <dni>
-markery: — | prywatnosc <hash treści>; nota-formularz <hash treści>
+markery: — | prywatnosc <hash treści>; nota-formularz <hash treści>; canonical <hash treści>
 doręczenie: — | potwierdzone <data> | NIE ZMIERZONO (<powód>)
 sprzątanie kopii: — | działa (najstarszy wpis <data>)
 opublikowano: — | <data>, https://<adres>/
@@ -328,6 +375,9 @@ opublikowano: — | <data>, https://<adres>/
 |---|---|---|---|
 
 ### Dla sprawdź
+<!-- instrukcja kontroli ręcznej żywej strony na życzenie kursanta;
+     nie ma skilla ani kroku „sprawdź" — łańcuch kursu kończy się na
+     publikacji (następny_krok_kursu: —) -->
 częstotliwość zalecana: — ; klasa zgody: bez prawdziwej poczty ; wyjątki: —
 
 ## Zastrzeżenia do reguł
