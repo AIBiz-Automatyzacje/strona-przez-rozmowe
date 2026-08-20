@@ -69,16 +69,35 @@ akcentu na zielony".
     jest tłem bez tekstu, albo elementem obok. Wymóg kontrastu tekstu
     i widoczność dekoracji to sprzeczne wymagania w tym samym miejscu;
     przygaszenie do czytelności zabija dekorację, za którą ktoś zapłacił.
+12. **Ton nazwany, środek zakazany.** `## Kierunek` wskazuje JEDEN
+    nazwany ton estetyczny (np. warsztatowy/surowy, redakcyjny/
+    magazynowy, elegancki/luksusowy, organiczny/naturalny, retro,
+    geometryczny, miękki/pastelowy, industrialny/użytkowy) i jedno
+    zdanie, czemu wynika z odcisku firmy. Liczy się intencjonalność,
+    nie intensywność: dopracowany minimalizm i odważniejszy ton działają
+    tak samo dobrze — nie działa „uniwersalnie i elegancko", czyli ton
+    środka, który mógłby stać na dowolnej stronie (to definicja sztancy
+    z testu antydomyślnego). Decyzja sprzeczna z tonem wymaga zapisanego
+    powodu.
+13. **Tło jest decyzją, nie domyślnością.** `## Kolory` zapisuje
+    atmosferę tła: płaska barwa jest legalnym wyborem, ale nazwanym
+    („płasko, bo…"); gdy ton tego chce — delikatny gradient, ziarno albo
+    subtelny wzór geometryczny, wykonalne w czystym CSS (tokeny
+    w „Dla budowy", zero plików z zewnętrznych hostów). Granice twarde:
+    kontrast tekstu liczy się na najmniej korzystnym punkcie tła (przy
+    gradiencie — na obu końcach), dekoracja nigdy pod tekstem
+    (zasada 11), atmosfera nie może być animowana wbrew
+    `prefers-reduced-motion`.
 
 ## Sekcje
 
 | H2 | Co zawiera |
 |---|---|
-| `## Kierunek` | 2–3 zdania nastroju — jak strona ma działać na klienta |
+| `## Kierunek` | 2–3 zdania nastroju — jak strona ma działać na klienta; **nazwany ton estetyczny** (zasada 12) z jednym zdaniem, czemu wynika z odcisku |
 | `## Odcisk i decyzje niezamienne` | **obowiązkowa**: pięć osi odcisku firmy, ≥ 3 konsekwencje wizualne z odniesieniem do id sekcji lub nazwy tokenu, ≥ 3 decyzje nie do przeniesienia na konkurenta |
 | `## Inspiracje` | skąd kierunek: linki/zrzuty + co bierzemy, czego nie |
 | `## Dominanta i ranking` | **obowiązkowa**: strategia dominanty, tabela priorytetów treści i zasobów, bilans pierwszego ekranu, tryb akcentu |
-| `## Kolory` | tło, tekst, akcent, tło kart — wartości hex + dlaczego |
+| `## Kolory` | tło, tekst, akcent, tło kart — wartości hex + dlaczego; **atmosfera tła** (zasada 13): płasko/gradient/ziarno/wzór jako nazwana decyzja |
 | `## Typografia` | konkretna rodzina i wagi z manifestu skilla (nie „w duchu X"), charakter, skala, baza 16 px |
 | `## Układ i rytm` | jedna strona/podstrony + tabela sekcji dla głównej I każdej podstrony (id, kolejność, cel, **archetyp**, **forma treści**, źródło, **separator**, warunek/zapasowy plan), reguła powtórzeń, projekt formularza (gdy jest), szerokość treści, skala tekstu, odstępy, zaokrąglenia, cienie, elementy przyklejone |
 | `## Zdjęcia` | jak traktujemy zdjęcia: kadry, maski, filtry, co pokazujemy + zlecenia obróbki dla kroku grafik |
@@ -296,6 +315,11 @@ spokojna, z jednym mocnym akcentem. Klient ma pomyśleć „ten człowiek wie, c
 robi" — czyli: duże, wyraźne liczby (lata, opinie, widełki cen), zdjęcia
 przed/po jako główny bohater, zero ozdobników.
 
+**Ton: warsztatowy/surowy.** Wynika z odcisku: jeden człowiek z ekipą,
+dowodem jest efekt roboty, nie opowieść — więc ciężka typografia liczb,
+ciemny grafit i bursztyn taśmy mierniczej zamiast „uniwersalnej
+elegancji", która pasowałaby każdemu.
+
 ## Odcisk i decyzje niezamienne
 
 **Pięć osi.** Mechanizm zaufania: pokazany efekt roboty (pary przed/po
@@ -380,6 +404,11 @@ bezpośrednio do WhatsAppa, nie do cennika.
 | Tekst na akcencie | `#1c1917` | ciemny na bursztynie, kontrast 8,0:1 |
 | Obrys fokusa | `#e8a13d` | bursztyn — 8,0:1 na tle strony, 7,0:1 na kartach; na bursztynowym pasie niewidoczny, tam wariant ciemny |
 | Obrys fokusa na pasie akcentu | `#1c1917` | ciemny obrys na bursztynie, 8,0:1 — każde tło musi mieć token fokusa ≥ 3:1 (WCAG 1.4.11) |
+
+**Atmosfera tła: płaskie barwy — celowo.** Jedyną fakturą strony są
+zdjęcia wnętrz; każdy gradient czy wzór konkurowałby z dowodem, a rytm
+robi różnica teł `#1c1917`/`#292420` (zasada 13: płasko też jest
+decyzją, więc stoi tu nazwana).
 
 Dla budowy: komplet kontrastów policzony skryptem w trybie pełnej
 macierzy (nie „na oko") i wklejony niżej; przy zmianie dowolnego tokenu

@@ -154,6 +154,17 @@ Firma, której przewagą są zdjęcia, **nie ma** dominanty typograficznej;
 firma bez mocnego materiału — nie ma obrazowej. To pierwsza decyzja
 projektowa, nie ostatnia.
 
+**Ton estetyczny.** Nazwij kierunek jednym określeniem z szerokiej
+palety (warsztatowy/surowy, redakcyjny/magazynowy, elegancki/luksusowy,
+organiczny/naturalny, retro, geometryczny, miękki/pastelowy,
+industrialny/użytkowy…) i zapisz w `## Kierunek` razem ze zdaniem, czemu
+wynika z odcisku. Liczy się **intencjonalność, nie intensywność**:
+dopracowany minimalizm wymaga precyzji odstępów i typografii,
+odważniejszy ton — konsekwencji w każdej sekcji; oba działają, nie
+działa ton środka („uniwersalnie, elegancko, nowocześnie") — to
+definicja sztancy z testu antydomyślnego. Każda dalsza decyzja pliku ma
+ton potwierdzać.
+
 ### 2. Szkielet i rozmowa o strukturze
 
 Ustaw `styl: w_toku`, utwórz szkielet `docs/styl.md` (nagłówek + puste
@@ -228,7 +239,13 @@ Warsztat:
   token fokusa**: fokus musi mieć ≥ 3:1 na każdym tle strony
   (WCAG 1.4.11), a skrypt w trybie macierzy zgłasza BŁĄD dla tła bez
   tokenu fokusa z progiem (audyt 19.08.2026: fokus akcentowy na
-  ciemnej sekcji miał 2,34:1).
+  ciemnej sekcji miał 2,34:1). Zapisz też **atmosferę tła** (format,
+  zasada 13): płaska barwa jest legalna, ale nazwana jako wybór; gdy ton
+  tego chce — delikatny gradient, ziarno albo subtelny wzór geometryczny
+  w czystym CSS (tokeny w „Dla budowy", zero plików z zewnętrznych
+  hostów). Kontrast tekstu licz wtedy na najmniej korzystnym punkcie tła
+  (przy gradiencie skryptem na obu końcach), a dekoracja nigdy nie leży
+  pod tekstem.
 - **Typografia:** konkretna rodzina i wagi z
   [references/manifest-zasobow.md](references/manifest-zasobow.md) —
   wybierasz TYLKO stamtąd. Baza 16 px, także pola formularza; oficjalne
@@ -242,7 +259,12 @@ Warsztat:
   powierzchni. Dolna granica `clamp()` zgodna z zapisem o telefonie;
   baza nigdy poniżej 16 px (Safari przybliża widok przy fokusie pola).
   Sprawdź też, czy stopnie pośrednie mają zastosowanie — skala, której
-  środek jest pusty, to trzy rozmiary udające sześć.
+  środek jest pusty, to trzy rozmiary udające sześć. Dobieraj **parę
+  krojów**: nagłówkowy niesie charakter tonu (nie stawiaj neutralnego
+  kroju tekstowego w roli nagłówka), tekstowy jest spokojny i czytelny.
+  Nie powielaj jednej „bezpiecznej" pary między projektami — wybór ma
+  wynikać z odcisku TEJ firmy, nie z nawyku; dwie strony różnych firm
+  z identyczną parą krojów to sygnał sztancy.
 - **Logo — sekcja `## Logo`:** wariant na jasne/ciemne tło (ciemny
   napis ginie na ciemnym tle!), minimalny rozmiar, margines ochronny /
   przycięcie pustych marginesów pliku, dopuszczalne modyfikacje,
@@ -314,7 +336,13 @@ Warsztat:
   galerii, potwierdzenie formularza, prezentacja terenu, favicon
   (zamówienie z JEDNOZNACZNYM formatem pliku — styl jest właścicielem
   formatu; grafiki dostarczają dokładnie ten format albo jawny wyjątek
-  z powodem i zamiennikiem), treść stopki. Skala tekstu MUSI obejmować największy nagłówek (żaden
+  z powodem i zamiennikiem), treść stopki. Gdy ton tego wymaga, wolno
+  zapisać **jeden zabieg autorski** łamiący siatkę (element nachodzący
+  na granicę pasów, przesunięta oś kolumny, obraz wystający poza pas) —
+  zawsze jako konkret w „Dla budowy": który element, o ile pikseli,
+  na co nachodzi, co z tym robi telefon; zabieg bez liczb to życzenie,
+  którego budowa nie wykona, a zabieg kosztem czytelności nie
+  przechodzi granic z reguł nadrzędnych. Skala tekstu MUSI obejmować największy nagłówek (żaden
   rozmiar poza skalą). Tytuły i opisy meta → zapisz jako handoff do
   kroku tekstów.
 - **Ikony:** własne SVG liniowe rysowane pod projekt (kolory z palety;
@@ -346,7 +374,11 @@ Warsztat:
   Slot dekoracji zawsze poza ścieżką krytyczną i w proporcji zgodnej
   z zamawianym plikiem.
 - **„Czego nie robimy":** realna lista z wykluczeń kursanta
-  i anty-wzorców dobranych do kierunku — nie boilerplate.
+  i anty-wzorców dobranych do kierunku — nie boilerplate. Dopisuj tu
+  także **wygląd z generatora**, jeśli grozi w tej branży: fioletowy
+  gradient na białym tle, siatka identycznych kart
+  ikonka-nagłówek-akapit jako jedyna kompozycja, wycentrowane otwarcie
+  z dwoma przyciskami bez żadnej dominanty.
 
 ### 3a. Krytyka makrokompozycji (obowiązkowa, przed zapisem)
 
