@@ -49,7 +49,10 @@ kawałkami). Powód: `python3` na czystym macOS to zaślepka otwierająca
 okno instalacji, a doklejanie tekstem psuje tabele. Zakaz egzekwuje
 hook pluginu (PreToolUse na Bash) — zablokowana komenda to sygnał,
 żeby wrócić do Edit/Write, nie szukać obejścia. Bash służy do
-uruchamiania skryptów skilla (np. `kontrast.py`).
+uruchamiania skryptów skilla (np. `kontrast.py`). **Daty** w plikach
+`docs/*.md` zapisuj wyłącznie z zegara środowiska (`date +%F`, pobrane
+raz na przebieg) — nigdy z pamięci modelu; wszystkie wpisy jednego
+przebiegu noszą jedną, tę samą datę.
 
 ## Zanim zaczniesz — bramka (`docs/status.md`)
 

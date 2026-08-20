@@ -51,7 +51,10 @@ macOS to zaślepka otwierająca okno instalacji, a doklejanie tekstem
 psuje tabele. Zakazu pilnuje też hook pluginu (PreToolUse na Bash
 blokuje wzorce zapisu do `docs/*.md`) — zablokowana komenda to sygnał,
 żeby wrócić do Edit / Write, nie szukać obejścia. Bash służy tu
-wyłącznie do uruchomienia `scripts/sprawdz-tresc.py`.
+wyłącznie do uruchomienia `scripts/sprawdz-tresc.py`. **Daty**
+w plikach `docs/*.md` zapisuj wyłącznie z zegara środowiska
+(`date +%F`, pobrane raz na przebieg) — nigdy z pamięci modelu;
+wszystkie wpisy jednego przebiegu noszą jedną, tę samą datę.
 
 ## Zanim zaczniesz — bramka (`docs/status.md`)
 

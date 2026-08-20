@@ -47,7 +47,11 @@ treści w jednym wywołaniu (nigdy doklejanie kawałkami). Powód: `python3`
 na czystym macOS to zaślepka otwierająca okno instalacji, a doklejanie
 tekstem psuje tabele. Zakazu pilnuje też hook pluginu (PreToolUse na
 Bash), który blokuje wzorce zapisu do `docs/*.md` — taka próba kończy
-się błędem narzędzia, nie zapisem.
+się błędem narzędzia, nie zapisem. **Daty** w plikach `docs/*.md`
+zapisuj wyłącznie z zegara środowiska (`date +%F`, pobrane raz na
+przebieg) — nigdy z pamięci modelu; wszystkie wpisy jednego przebiegu
+noszą jedną, tę samą datę (audyt 19.08.2026: 41 wystąpień daty
+z przyszłości).
 
 ## Zanim zaczniesz
 

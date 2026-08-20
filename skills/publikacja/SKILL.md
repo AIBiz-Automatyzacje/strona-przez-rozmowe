@@ -61,7 +61,10 @@ którą psują się tabele). Jakikolwiek zapis `.md` poza Edit/Write =
 twarda porażka próby. Zapis atomowy = Write całości w jednym
 wywołaniu. Bash/Python służą do skryptu sond, hashów
 (`shasum -a 256`), stagingu, archiwum i edycji plików NIE-`.md`
-(HTML w markerach, konfig).
+(HTML w markerach, konfig). **Daty** w plikach `docs/*.md` i rekordzie
+publikacji zapisuj wyłącznie z zegara środowiska (`date +%F`, pobrane
+raz na przebieg) — nigdy z pamięci modelu; wszystkie wpisy jednego
+przebiegu noszą jedną, tę samą datę.
 
 Wynik: żywa strona pod publicznym adresem + rekord `## Publikacja`
 w `docs/strona.md` (wg [references/format-strona.md](references/format-strona.md))

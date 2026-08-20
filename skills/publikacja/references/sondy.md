@@ -42,12 +42,21 @@ Strona bez formularza: bez `--php` i dalszych — skrypt sonduje tylko
 HTML/robots/sitemap/markery/obce hosty.
 
 Strona demonstracyjna (persona/demo): dodaj `--demo` — skrypt wymaga
-wtedy `robots.txt` BEZ `Disallow: /`, BRAKU `sitemap.xml` (404)
-i zakazu indeksowania (`X-Robots-Tag: noindex` w nagłówku albo
-`<meta name="robots">` z noindex) na każdej podstronie. Sitemapa
-istnieje wyłącznie dla publikacji docelowej. Bez `--demo` skrypt
-sprawdza dodatkowo marker `publikacja:canonical`: na każdej podstronie
-musi być wypełniony `<link rel="canonical">` we własnej domenie.
+wtedy `robots.txt` BEZ reguły blokującej cały serwis dla
+`User-agent: *` (semantycznie: nie tylko literalne `Disallow: /`, też
+`Disallow: /*`, samo `*`, warianty z odstępami/tabulatorami i wielkością
+liter; `Disallow` konkretnych podścieżek jest legalny), BRAKU
+`sitemap.xml` (404) i zakazu indeksowania (`X-Robots-Tag: noindex`
+w nagłówku albo `<meta name="robots">` z noindex — kolejność atrybutów
+i rodzaj cudzysłowów dowolne, `noindex` może stać obok `nofollow`
+w dowolnej kolejności) na każdej podstronie. Sitemapa istnieje wyłącznie
+dla publikacji docelowej. Bez `--demo` skrypt sprawdza dodatkowo marker
+`publikacja:canonical`: na każdej podstronie musi być wypełniony
+`<link rel="canonical">` wskazujący DOKŁADNIE adres tej podstrony
+(host + ścieżka; canonical na inną podstronę tej samej domeny — np.
+`kontakt.html` → `index.html` — to BŁĄD). Dla strony głównej skrypt
+świadomie akceptuje obie równoważne formy: `<URL>/` oraz
+`<URL>/index.html`.
 
 ## Co mierzy skrypt (żywo, bezpiecznie)
 
@@ -56,8 +65,8 @@ musi być wypełniony `<link rel="canonical">` we własnej domenie.
 | `GET <każda podstrona>?v=` | 200 | strona wgrana, cache ominięty |
 | obce hosty w HTML | zero poza własnym i `wa.me` | RODO/zero zależności |
 | markery `publikacja:*` | komplet wypełnionych = manifest | notki widoczne |
-| marker `publikacja:canonical` (tylko docelowa, bez `--demo`) | na każdej podstronie wypełniony `<link rel="canonical">` z hrefem we własnej domenie | handoff canonical wykonany — pusty marker na żywej stronie to powtórka objawu R40 |
-| `robots.txt`, `sitemap.xml` | docelowa: oba 200, sitemap wymienia każdą podstronę; demo (`--demo`): robots 200 BEZ `Disallow: /`, sitemap 404, noindex na każdej podstronie | pliki własne wgrane; demo: crawler może wejść i ZOBACZYĆ noindex, a żaden adres nie jest zgłaszany do wyszukiwarki |
+| marker `publikacja:canonical` (tylko docelowa, bez `--demo`) | na każdej podstronie wypełniony `<link rel="canonical">` z hrefem wskazującym DOKŁADNIE adres tej podstrony (strona główna: `<URL>/` albo `<URL>/index.html`) | handoff canonical wykonany co do adresu — canonical na inną podstronę własnej domeny to BŁĄD; pusty marker na żywej stronie to powtórka objawu R40 |
+| `robots.txt`, `sitemap.xml` | docelowa: oba 200, sitemap wymienia każdą podstronę; demo (`--demo`): robots 200 BEZ reguły blokującej cały serwis dla `User-agent: *` (`/`, `/*`, `*`, odstępy/tabulatory, wielkość liter), sitemap 404, noindex na każdej podstronie (meta robots: dowolna kolejność atrybutów i cudzysłowy) | pliki własne wgrane; demo: crawler może wejść i ZOBACZYĆ noindex, a żaden adres nie jest zgłaszany do wyszukiwarki |
 | `GET wyslij.php` | 405 `text/html`, bez `<?php` | **PHP wykonuje się** — inaczej serwer wydaje źródło z adresem skrzynki → KWARANTANNA (hostinger.md) |
 | `GET formularz-konfig.php` | bez `<?php`/`ODBIORCA` w treści | konfiguracja nie wycieka |
 | POST bez pola wymaganego | 422 | walidacja żyje |
@@ -87,6 +96,10 @@ tabeli `### Sondy` w `## Publikacja` (`OK | BŁĄD` + data).
   i body, a trwały marker w `docs/` odmawia drugiej próby PRZED
   transportem; kolejne doręczenie (np. po `zmiana_skrzynki`) wymaga
   jawnej flagi `--nowa-zgoda` z zakresem nowej klikanej zgody.
+  Każda zgoda jest JEDNORAZOWA: zakres z `--nowa-zgoda` musi być inny
+  niż wszystkie zakresy już rozliczone w markerze — powtórka
+  identycznego zakresu to odmowa przed transportem (jedno kliknięcie
+  kursanta = maksymalnie jeden POST).
   Wartości pól syntetyczne (jawnie testowe, np. „TEST publikacji —
   proszę zignorować"), jeden mały załącznik JPEG, bez `_ts` i bez
   honeypota. Oczekiwane: 200 „wysłano". Potem potwierdzenie kursanta

@@ -98,6 +98,22 @@ END {
         blokada("tee piszacy do pliku .md", sciezka)
       if (ss ~ (WB "g?awk[ \t]") && ss ~ ("inplace"))
         blokada("awk -i inplace na pliku .md", sciezka)
+      # sed z komenda zapisu w/W: literalne "w sciezka.md" w argumencie
+      # (takze wewnatrz skryptu -e; cl jest zlowercasowane, wiec W = w).
+      if (ss ~ (WB "g?sed[ \t]") && ss ~ ("(^|[^a-z_])w[ \t]+[" Q "]?[^" Q " \t;|&<>]*\\.md" BND))
+        blokada("komenda zapisu w/W seda do pliku .md", sciezka)
+      # node/bun z kodem w komendzie oraz deno eval — konserwatywnie jak
+      # python -c: jednolinijkowiec interpretera wymieniajacy .md = blokada.
+      if (ss ~ (WB "(node|nodejs|bun)[ \t]") && ss ~ ("[ \t](-e|--eval|-p|--print)[" Q "= \t]"))
+        blokada("node/bun -e|--eval (kod w komendzie) przy pliku .md", sciezka)
+      if (ss ~ (WB "deno[ \t]") && ss ~ ("[ \t](eval|-e|--eval)[" Q "= \t]"))
+        blokada("deno eval (kod w komendzie) przy pliku .md", sciezka)
+      # patch oraz edytory wierszowe ex/ed/red naklada zmiany na plik
+      # z linii komend (wq) — konserwatywnie: wymienienie .md = blokada.
+      if (prog == "patch")
+        blokada("patch nakladajacy zmiany na plik .md", sciezka)
+      if (prog == "ex" || prog == "ed" || prog == "red")
+        blokada("ex/ed (edytor wierszowy, zapis przez wq/w) na pliku .md", sciezka)
       if (prog == "cp" || prog == "mv" || prog == "install") {
         cel = ""
         for (i = progi + 1; i <= m; i++) {

@@ -57,7 +57,10 @@ WYŁĄCZNIE narzędziami Edit / Write** — nigdy przez Bash (`python3 -`,
 = Write całej treści w jednym wywołaniu (nigdy doklejanie kawałkami). Powód: `python3` na czystym
 macOS to zaślepka otwierająca okno instalacji, a doklejanie tekstem psuje
 tabele. Bash służy do uruchamiania skryptów skilla, kopiowania fontów,
-liczenia hashy (`shasum -a 256`), serwera podglądu.
+liczenia hashy (`shasum -a 256`), serwera podglądu. **Daty** w plikach
+`docs/*.md` zapisuj wyłącznie z zegara środowiska (`date +%F`, pobrane
+raz na przebieg) — nigdy z pamięci modelu; wszystkie wpisy jednego
+przebiegu noszą jedną, tę samą datę.
 
 Wynik: katalog `strona/` (jedyny katalog, który pójdzie na serwer) +
 `docs/strona.md` — protokół wg [references/format-strona.md](references/format-strona.md)

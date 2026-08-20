@@ -326,12 +326,35 @@ def main() -> int:
         wyjatki[(wyjatek_id, regula)] = row
 
     def wyjatek(result_id: str, regula: str, pomiar: str) -> str:
-        """'' = brak wpisu; 'ok' = wpis cytuje aktualny pomiar; inaczej 'nieaktualny'."""
+        """'' = brak wpisu; 'ok' = wpis cytuje aktualny pomiar; inaczej 'nieaktualny'.
+
+        AW-15 (20.08.2026): porównanie podciągiem przepuszczało wpis
+        `10387141038714 B` dla rzeczywistej wagi 1038714 B. Pomiar liczbowy
+        porównuje się NUMERYCZNIE z pełnymi tokenami liczbowymi wpisu,
+        wymiary — z pełnymi parami `W×H`, a wartości tekstowe (format) —
+        całym słowem, nie podciągiem.
+        """
         row = wyjatki.get((result_id, regula))
         if row is None:
             return ""
         wyjatki_uzyte.add((result_id, regula))
-        return "ok" if pomiar in bare(row.get("Wartość", "")) else "nieaktualny"
+        wartosc = bare(row.get("Wartość", ""))
+        para = re.fullmatch(r"(\d+)\s*[×x]\s*(\d+)", pomiar)
+        if para:
+            zapisane_pary = {
+                (int(w), int(h))
+                for w, h in re.findall(r"(?<!\d)(\d+)\s*[×x]\s*(\d+)(?!\d)", wartosc)
+            }
+            aktualny = (int(para.group(1)), int(para.group(2))) in zapisane_pary
+        elif re.fullmatch(r"\d+", pomiar):
+            aktualny = int(pomiar) in {int(token) for token in re.findall(r"\d+", wartosc)}
+        else:
+            aktualny = re.search(
+                rf"(?<![0-9a-ząćęłńóśźż]){re.escape(pomiar)}(?![0-9a-ząćęłńóśźż])",
+                wartosc,
+                re.I,
+            ) is not None
+        return "ok" if aktualny else "nieaktualny"
 
     # tekst mapy użycia per wynik (slot + rola + uwaga) — do rozpoznania roli
     uzycie_wyniku: dict[str, str] = {}

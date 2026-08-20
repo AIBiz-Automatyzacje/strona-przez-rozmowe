@@ -505,7 +505,12 @@ def main(argv: list[str]) -> int:
 
     # ── CSS ──
     css_pliki = sorted((strona / "css").glob("*.css")) if (strona / "css").is_dir() else []
-    css_all = "\n".join(p.read_text(encoding="utf-8") for p in css_pliki)
+    css_surowy = "\n".join(p.read_text(encoding="utf-8") for p in css_pliki)
+    # Normalizacja (AW-05): komentarze CSS wycięte PRZED wszystkimi kontrolami
+    # tekstowymi — url() w komentarzu liczył się jako użycie pliku i domykał
+    # kontrolę sierot (reguła 12). Na surowym tekście celowo zostaje tylko
+    # kontrola emoji: zakaz obejmuje cały dostarczany plik, także komentarze.
+    css_all = re.sub(r"/\*.*?\*/", "", css_surowy, flags=re.S)
     tokeny: dict[str, str] = {}
     m_root = re.search(r":root\s*\{([^}]*)\}", css_all, re.S)
     if m_root:
@@ -514,7 +519,7 @@ def main(argv: list[str]) -> int:
     else:
         B("css: brak bloku :root z tokenami")
     css_bez_root = css_all[:m_root.start()] + css_all[m_root.end():] if m_root else css_all
-    css_bez_kom = re.sub(r"/\*.*?\*/", "", css_bez_root, flags=re.S)
+    css_bez_kom = css_bez_root  # komentarze wycięte już przy normalizacji css_all
     for h in set(re.findall(r"#[0-9a-fA-F]{3,8}\b", css_bez_kom)):
         B(f"css: kolor {h} poza :root (tokeny)")
     if re.search(r"100vh", css_all) and not re.search(r"100svh", css_all):
@@ -542,7 +547,7 @@ def main(argv: list[str]) -> int:
             B("css: blok reduced-motion nie zeruje transition/animation")
         if ".rv" in css_all and not re.search(r"\.rv[^{]*\{[^}]*(opacity\s*:\s*1|transform\s*:\s*none)", blok_rm):
             B("css: blok reduced-motion nie pokazuje .rv (opacity 1 / transform none)")
-    if EMOJI.search(css_all):
+    if EMOJI.search(css_surowy):  # celowo na surowym pliku: emoji zakazane także w komentarzach
         B("css: emoji w arkuszu")
     for u in re.findall(r"url\(\s*['\"]?([^'\")]+)", css_all):
         if re.match(r"https?://", u):
@@ -552,6 +557,23 @@ def main(argv: list[str]) -> int:
             _sprawdz_v(strona / "css", u, "css", B)
     if re.search(r"@import\s+url\(\s*['\"]?https?://", css_all):
         B("css: @import z obcego hosta")
+    # wspólna grubość kreski ikon: wartość ≠ token = błąd, wszędzie tam, gdzie
+    # linter widzi stroke-width (AW-17: atrybut był sprawdzany, style/CSS nie)
+    def _kreska_zla(wart: str) -> bool:
+        w_ = wart.strip().strip("'\"").strip()
+        m_v = re.fullmatch(r"var\((--[a-z0-9-]+)\)", w_)
+        if m_v:
+            w_ = tokeny.get(m_v.group(1), "").strip()
+        w_ = re.sub(r"px\s*$", "", w_).strip()
+        try:
+            return abs(float(w_.replace(",", ".")) - float(kreska_oczek)) > 0.001
+        except ValueError:
+            return True
+    for wart in sorted({m_.group(1).strip() for m_ in re.finditer(r"stroke-width\s*:\s*([^;}!]+)", css_all)}):
+        if _kreska_zla(wart):
+            B(f"css: stroke-width: {wart} ≠ wspólna grubość kreski {kreska_oczek} "
+              f"({'styl.md ## Grafika i ikony' if kreska_ze_stylu else 'styl.md milczy → 2'}"
+              "; html-css-js.md §6)")
     # kontrast tokenów
     def tok(n):
         v = tokeny.get(n, "")
@@ -600,7 +622,8 @@ def main(argv: list[str]) -> int:
     js_all = "\n".join(p.read_text(encoding="utf-8") for p in js_pliki)
     if re.search(r"https?://", re.sub(r"//.*|/\*.*?\*/", "", js_all, flags=re.S)) and not re.search(r"wa\.me", js_all):
         O("js: adres http(s) w skrypcie — sprawdź, czy to nie zasób zewnętrzny")
-    if "<video" in "".join((strona / p).read_text(encoding="utf-8") for p in podstrony if (strona / p).is_file()):
+    if "<video" in re.sub(r"<!--.*?-->", "", "".join((strona / p).read_text(encoding="utf-8")
+                                                     for p in podstrony if (strona / p).is_file()), flags=re.S):
         if "prefers-reduced-motion" not in js_all:
             B("js: wideo na stronie, a skrypt nie sprawdza prefers-reduced-motion przed odtworzeniem")
     if EMOJI.search(js_all):
@@ -663,11 +686,12 @@ def main(argv: list[str]) -> int:
         if not plik.is_file():
             B(f"brak strona/{podstrona}")
             continue
-        txt = plik.read_text(encoding="utf-8")
-        html_surowe.append(txt)
+        txt_surowy = plik.read_text(encoding="utf-8")
         # marker canonical: budowa zostawia pusty, publikacja wypełnia po znaniu
-        # domeny (format-strona.md, reguła 8; html-css-js.md §2a — R40)
-        glowa = txt.split("</head>", 1)[0]
+        # domeny (format-strona.md, reguła 8; html-css-js.md §2a — R40).
+        # Markery to komentarze HTML — ta kontrola CELOWO czyta surowy plik,
+        # przed normalizacją wycinającą komentarze.
+        glowa = txt_surowy.split("</head>", 1)[0]
         if "<!-- publikacja:canonical -->" not in glowa or "<!-- /publikacja:canonical -->" not in glowa:
             B(f"{podstrona}: brak markera publikacja:canonical w <head> "
               "(reguła 8 — canonical uzupełnia publikacja po znaniu domeny)")
@@ -675,7 +699,14 @@ def main(argv: list[str]) -> int:
         # umów budowy — kontrola dosłowności i data-zrodlo jej nie obejmuje.
         txt = re.sub(
             r"(<!-- publikacja:([a-z-]+) -->).*?(<!-- /publikacja:\2 -->)",
-            r"\1\3", txt, flags=re.S)
+            r"\1\3", txt_surowy, flags=re.S)
+        # Normalizacja (AW-05): komentarze HTML wycięte PRZED wszystkimi
+        # kontrolami tekstowymi i parsowaniem — klasa ornamentu czy
+        # stroke-width w komentarzu domykały bramki bez elementu w DOM.
+        # Na surowym pliku celowo zostają: markery publikacji (wyżej),
+        # kontrola emoji i waga pliku (niżej).
+        txt = re.sub(r"<!--.*?-->", "", txt, flags=re.S)
+        html_surowe.append(txt)
         p = parse_html(txt)
         pref = f"tresc:{podstrona}#"
         htmls = znajdz(p, "html")
@@ -817,18 +848,23 @@ def main(argv: list[str]) -> int:
                     elif not u.startswith("data:") and not u.startswith("#"):
                         pliki_wskazane.add(u.split("?")[0].split("/")[-1])
                         _sprawdz_v(strona, u, podstrona, B)
-        # emoji
-        if EMOJI.search(txt):
+        # emoji — celowo na surowym pliku: zakaz obejmuje także komentarze
+        if EMOJI.search(txt_surowy):
             B(f"{podstrona}: emoji w HTML")
         # kreska ikon inline-SVG: jedna wspólna wartość w całym projekcie
-        # (html-css-js.md §6; R32 — umowa mówiła 1,75 px, kod wpisał 2)
+        # (html-css-js.md §6; R32 — umowa mówiła 1,75 px, kod wpisał 2;
+        # AW-17 — style="stroke-width:…" omijało kontrolę samego atrybutu)
         for wart in sorted(set(re.findall(r"stroke-width\s*=\s*[\"']([^\"']+)[\"']", txt))):
-            try:
-                rozjazd = abs(float(wart.replace(",", ".")) - float(kreska_oczek)) > 0.001
-            except ValueError:
-                rozjazd = True
-            if rozjazd:
+            if _kreska_zla(wart):
                 B(f"{podstrona}: ikona inline-SVG ze stroke-width=\"{wart}\" ≠ wspólna grubość "
+                  f"kreski {kreska_oczek} ({'styl.md ## Grafika i ikony' if kreska_ze_stylu else 'styl.md milczy → 2'}"
+                  "; html-css-js.md §6)")
+        kreski_style = {m_.group(1).strip()
+                        for w in p.wszystkie if w.attrs.get("style")
+                        for m_ in re.finditer(r"stroke-width\s*:\s*([^;]+)", w.attrs["style"])}
+        for wart in sorted(kreski_style):
+            if _kreska_zla(wart):
+                B(f"{podstrona}: ikona ze style=\"stroke-width: {wart}\" ≠ wspólna grubość "
                   f"kreski {kreska_oczek} ({'styl.md ## Grafika i ikony' if kreska_ze_stylu else 'styl.md milczy → 2'}"
                   "; html-css-js.md §6)")
         # obrazy
@@ -980,9 +1016,9 @@ def main(argv: list[str]) -> int:
             k = fc.attrs.get("data-zrodlo", "")
             if not k.startswith("zdjecia:") or not k.endswith(".podpis"):
                 B(f"{podstrona}: <figcaption> bez data-zrodlo zdjecia:<plik>.podpis")
-        # wagi
-        if len(txt.encode()) > 60_000:
-            O(f"{podstrona}: HTML {len(txt.encode())} B > 60 KB")
+        # wagi — celowo surowy plik: liczy się to, co pobiera przeglądarka
+        if len(txt_surowy.encode()) > 60_000:
+            O(f"{podstrona}: HTML {len(txt_surowy.encode())} B > 60 KB")
 
     # ── kontrola odwrotna: każdy segment wyświetlany ma kontener ──
     for k, s in seg_po_kluczu.items():

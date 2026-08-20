@@ -57,7 +57,11 @@ i zmieniasz WYŁĄCZNIE narzędziami Edit / Write** — nigdy przez Bash
 checkpointów `punkt_wznowienia` i dodatków. Powód: `python3` na czystym
 macOS to zaślepka otwierająca okno instalacji, a doklejanie `cat >>`
 psuje tabele (wiersz poza tabelą). Bash służy tylko do uruchamiania
-skryptów skilla i poleceń systemowych.
+skryptów skilla i poleceń systemowych. **Daty** w plikach `docs/*.md`
+zapisuj wyłącznie z zegara środowiska (`date +%F`, pobrane raz na
+przebieg) — nigdy z pamięci modelu; wszystkie wpisy jednego przebiegu
+noszą jedną, tę samą datę (audyt 19.08.2026: manifest grafik miał daty
+z przyszłości).
 
 Wynik: pliki w `strona/img/`, rekordy `docs/grafiki/.audyt/`, manifest
 `docs/grafiki.md` wg [references/format-grafiki.md](references/format-grafiki.md)

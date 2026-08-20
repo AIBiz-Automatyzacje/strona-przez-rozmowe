@@ -1,5 +1,5 @@
 #!/bin/bash
-# ===== SONDY PUBLIKACJI — kurs „strona przez rozmowę", sondy/1.2.0 =====
+# ===== SONDY PUBLIKACJI — kurs „strona przez rozmowę", sondy/1.2.1 =====
 # Bezpieczne kontrole żywej strony po wgraniu. ŻADNA sonda nie osiąga
 # mail() w korpusie 1.3.0: honeypot i pułapka czasowa _ts kończą się
 # przed wysyłką, błędy walidacji też. Skrypt NIE zawiera trybu
@@ -19,13 +19,17 @@
 #     [--host <dodatkowy dozwolony host>] [--demo]
 #
 # --demo (strona demonstracyjna, wariant „crawlable + noindex"):
-#   robots.txt BEZ blankietowego „Disallow: /" (crawler musi móc wejść
-#   i ZOBACZYĆ noindex), sitemap.xml NIE istnieje (404 — demo nie
-#   zgłasza URL-i do wyszukiwarki), każda podstrona niesie noindex
-#   (nagłówek X-Robots-Tag albo <meta name="robots">). Bez --demo
-#   (publikacja docelowa): robots + sitemapa wymieniająca podstrony
-#   + marker publikacja:canonical wypełniony <link rel="canonical">
-#   na każdej podstronie (pusty marker na żywej stronie = objaw R40).
+#   robots.txt BEZ blankietowej blokady całego serwisu dla User-agent *
+#   — nie tylko literalnego „Disallow: /", też „Disallow: /*", warianty
+#   z odstępami/tabulatorami i wielkością liter (crawler musi móc wejść
+#   i ZOBACZYĆ noindex; Disallow konkretnych podścieżek jest legalny),
+#   sitemap.xml NIE istnieje (404 — demo nie zgłasza URL-i do
+#   wyszukiwarki), każda podstrona niesie noindex (nagłówek X-Robots-Tag
+#   albo <meta name="robots"> — dowolna kolejność atrybutów i cudzysłowów,
+#   noindex może stać obok nofollow). Bez --demo (publikacja docelowa):
+#   robots + sitemapa wymieniająca podstrony + marker publikacja:canonical
+#   wypełniony <link rel="canonical"> wskazującym DOKŁADNIE adres danej
+#   podstrony (pusty marker na żywej stronie = objaw R40).
 #
 # Kody: 0 = wszystkie sondy OK; 1 = co najmniej jedna BŁĄD.
 # (bez set -u: puste tablice na bash 3.2/macOS wywalałyby skrypt)
@@ -105,20 +109,40 @@ for m in "${MARKERY[@]}"; do
 done
 
 # ── 1b. canonical (tylko publikacja docelowa): marker publikacja:canonical
-#        w <head> każdej podstrony wypełniony <link rel="canonical"> we
-#        własnej domenie — pusty marker to powtórka objawu R40 ──
+#        w <head> każdej podstrony wypełniony <link rel="canonical">
+#        wskazującym DOKŁADNIE adres TEJ podstrony (host + ścieżka) —
+#        canonical na inną podstronę tej samej domeny (np. kontakt.html
+#        → index.html) to BŁĄD; pusty marker to powtórka objawu R40.
+#        index.html vs /: świadomie akceptuję obie formy — <URL>/ oraz
+#        <URL>/index.html wskazują ten sam dokument strony głównej ──
 if [ -z "$DEMO" ]; then
   for h in "${HTMLE[@]}"; do
     pobierz "$URL/$h?v=$V" "$TMP/canon.html" >/dev/null 2>&1
     tresc=$(perl -0777 -ne '
       print $1 if /<!--\s*publikacja:canonical\s*-->(.*?)<!--\s*\/publikacja:canonical\s*-->/s' "$TMP/canon.html")
-    if printf '%s' "$tresc" | grep -Eqi '<link[^>]+rel=.canonical' \
-       && printf '%s' "$tresc" | grep -Eqi 'href=.https?://'"$HOST_WLASNY"; then
-      wynik ok "$h: canonical wypełniony we własnej domenie"
+    href=$(printf '%s' "$tresc" | perl -0777 -ne '
+      while (/<link\b[^>]*>/gis) {
+        my $t = $&;
+        next unless $t =~ /\brel\s*=\s*(?:"\s*canonical\s*"|\x27\s*canonical\s*\x27|canonical(?=[\s\/>]|$))/i;
+        if    ($t =~ /\bhref\s*=\s*"([^"]*)"/i)          { print $1; exit }
+        elsif ($t =~ /\bhref\s*=\s*\x27([^\x27]*)\x27/i) { print $1; exit }
+        elsif ($t =~ /\bhref\s*=\s*([^\s\/>][^\s>]*)/i)  { print $1; exit }
+      }')
+    oczekiwany="$URL/$h"
+    if [ -n "$href" ]; then
+      pasuje=""
+      if [ "$href" = "$oczekiwany" ]; then pasuje=1
+      elif [ "$h" = "index.html" ] && { [ "$href" = "$URL/" ] || [ "$href" = "$URL" ]; }; then pasuje=1
+      fi
+      if [ -n "$pasuje" ]; then
+        wynik ok "$h: canonical wskazuje dokładnie tę podstronę ($href)"
+      else
+        wynik blad "$h: canonical wskazuje dokładnie tę podstronę" "href=$href, oczekiwany $oczekiwany$([ "$h" = "index.html" ] && printf ' (dla strony głównej także %s/)' "$URL") — canonical każdej podstrony musi wskazywać jej własny adres, nie inną stronę tej samej domeny"
+      fi
     elif printf '%s' "$tresc" | grep -q '[^[:space:]]'; then
-      wynik blad "$h: canonical wypełniony we własnej domenie" "marker ma treść, ale bez <link rel=\"canonical\"> z hostem $HOST_WLASNY"
+      wynik blad "$h: canonical wskazuje dokładnie tę podstronę" "marker ma treść, ale bez <link rel=\"canonical\"> z atrybutem href"
     else
-      wynik blad "$h: canonical wypełniony we własnej domenie" "marker pusty albo nieobecny (objaw R40)"
+      wynik blad "$h: canonical wskazuje dokładnie tę podstronę" "marker pusty albo nieobecny (objaw R40)"
     fi
   done
 fi
@@ -127,19 +151,55 @@ fi
 meta=$(pobierz "$URL/robots.txt?v=$V" "$TMP/robots.txt"); kod="${meta%% *}"
 [ "$kod" = 200 ] && wynik ok "robots.txt = 200" || wynik blad "robots.txt = 200" "kod $kod"
 if [ -n "$DEMO" ]; then
-  # demo: crawler MUSI móc wejść (blankietowy Disallow zasłoniłby noindex)
-  if grep -Eq '^[[:space:]]*Disallow:[[:space:]]*/[[:space:]]*$' "$TMP/robots.txt"; then
-    wynik blad "robots.txt bez „Disallow: /” (demo)" "blankietowy Disallow — crawler nie zobaczy noindex"
+  # demo: crawler MUSI móc wejść (blankietowy Disallow zasłoniłby noindex).
+  # Semantycznie: w grupie obejmującej User-agent * każda reguła Disallow
+  # blokująca cały serwis („/", „/*", „*", także z odstępami/tabulatorami
+  # i dowolną wielkością liter) = BŁĄD; Disallow podścieżek jest legalny.
+  blokada=$(awk '
+    { sub(/\r$/, ""); sub(/#.*/, "") }
+    /^[ \t]*$/ { next }
+    {
+      l = tolower($0)
+      if (l ~ /^[ \t]*user-agent[ \t]*:/) {
+        ua = l
+        sub(/^[ \t]*user-agent[ \t]*:[ \t]*/, "", ua); sub(/[ \t]+$/, "", ua)
+        if (po_regulach) { dotyczy = 0; po_regulach = 0 }
+        if (ua == "*") dotyczy = 1
+        next
+      }
+      po_regulach = 1
+      if (dotyczy && l ~ /^[ \t]*disallow[ \t]*:/) {
+        v = l
+        sub(/^[ \t]*disallow[ \t]*:[ \t]*/, "", v); sub(/[ \t]+$/, "", v)
+        if (v != "" && v ~ /^\/*\**$/) print "Disallow: " v
+      }
+    }
+  ' "$TMP/robots.txt" | sort -u | tr '\n' ' ')
+  if [ -n "$blokada" ]; then
+    wynik blad "robots.txt bez blokady całego serwisu (demo)" "reguła blokuje cały serwis dla User-agent *: $blokada— crawler nie zobaczy noindex"
   else
-    wynik ok "robots.txt bez „Disallow: /” (demo)"
+    wynik ok "robots.txt bez blokady całego serwisu (demo)"
   fi
   meta=$(pobierz "$URL/sitemap.xml?v=$V" "$TMP/sitemap.xml"); kod="${meta%% *}"
   [ "$kod" = 404 ] && wynik ok "sitemap.xml nie istnieje (demo) = 404" \
     || wynik blad "sitemap.xml nie istnieje (demo) = 404" "kod $kod — demo nie zgłasza URL-i do wyszukiwarki"
   for h in "${HTMLE[@]}"; do
     curl -sS -o "$TMP/noindex.html" -D "$TMP/naglowki.txt" --max-time 30 "$URL/$h?v=$V" 2>/dev/null
+    # meta robots: dowolna KOLEJNOŚĆ atrybutów (content przed name też),
+    # cudzysłowy podwójne/pojedyncze/brak, noindex sam albo obok nofollow
+    # w dowolnej kolejności listy w content
+    meta_noindex=$(perl -0777 -ne '
+      while (/<meta\b[^>]*>/gis) {
+        my $t = $&;
+        next unless $t =~ /\bname\s*=\s*(?:"\s*robots\s*"|\x27\s*robots\s*\x27|robots(?=[\s\/>]|$))/i;
+        my $c = "";
+        if    ($t =~ /\bcontent\s*=\s*"([^"]*)"/i)       { $c = $1 }
+        elsif ($t =~ /\bcontent\s*=\s*\x27([^\x27]*)\x27/i) { $c = $1 }
+        elsif ($t =~ /\bcontent\s*=\s*([^\s\/>]+)/i)     { $c = $1 }
+        if (lc($c) =~ /(^|[,\s])noindex([,\s]|$)/) { print "TAK"; exit }
+      }' "$TMP/noindex.html")
     if grep -qi '^x-robots-tag:.*noindex' "$TMP/naglowki.txt" \
-       || grep -Eqi '<meta[^>]+name=.robots.[^>]+noindex' "$TMP/noindex.html"; then
+       || [ "$meta_noindex" = "TAK" ]; then
       wynik ok "$h: noindex widoczny dla crawlera"
     else
       wynik blad "$h: noindex widoczny dla crawlera" "brak X-Robots-Tag i meta robots noindex"

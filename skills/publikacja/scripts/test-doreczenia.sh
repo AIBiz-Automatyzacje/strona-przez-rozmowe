@@ -1,5 +1,5 @@
 #!/bin/bash
-# ===== TEST DORĘCZENIA — kurs „strona przez rozmowę", doręczenie/1.0.0 =====
+# ===== TEST DORĘCZENIA — kurs „strona przez rozmowę", doręczenie/1.1.0 =====
 # JEDYNY dozwolony sposób wykonania testowego doręczenia (jedynego
 # poprawnego POST-a) na żywej stronie. Jedna komenda = dokładnie jeden
 # poprawny POST; na wyjściu status HTTP i body odpowiedzi. Trwały
@@ -20,6 +20,9 @@
 #   --nowa-zgoda "<czas i zakres NOWEJ klikniętej zgody>"
 # — poprzedni wpis zostaje w markerze (historia), dochodzi nowy blok.
 # Bez tej flagi istniejący marker ZAWSZE oznacza odmowę.
+# KAŻDA zgoda jest JEDNORAZOWA: zakres z --nowa-zgoda musi być inny niż
+# wszystkie zakresy już rozliczone w markerze — powtórka identycznego
+# zakresu to odmowa PRZED transportem (jedno kliknięcie = jeden POST).
 #
 # Skrypt nie dokleja _ts ani honeypota — to poprawny POST (prawdziwa
 # wysyłka). Sondy bez wysyłki robi osobno sondy-publikacji.sh.
@@ -84,6 +87,15 @@ else
   fi
   if ! sed -n '$p' "$MARKER" | grep -q '^wynik:'; then
     echo "ODMOWA: ostatni blok markera $MARKER nie ma wpisu wynik: — poprzedni POST mógł zostać wykonany i nierozliczony. Nic nie wysłano; rozlicz go najpierw w rekordzie ## Publikacja."
+    exit 3
+  fi
+  # każda zgoda jest jednorazowa: identyczny zakres już rozliczony
+  # w markerze (z --zgoda albo wcześniejszego --nowa-zgoda) = odmowa
+  if grep -qxF "zgoda: $NOWA_ZGODA" "$MARKER"; then
+    echo "ODMOWA: ten zakres zgody został już wykorzystany — zgoda jest jednorazowa (jedno kliknięcie = jeden POST). Nic nie wysłano (żadnego żądania)."
+    echo "Zapis w markerze $MARKER:"
+    sed 's/^/  | /' "$MARKER"
+    echo "Kolejny POST wymaga NOWEJ klikniętej zgody o zakresie nieużytym wcześniej (inny czas i powód, np. kolejna zmiana skrzynki) — podaj go w --nowa-zgoda."
     exit 3
   fi
   printf -- '---\nzgoda: %s\nstart: %s url: %s\n' "$NOWA_ZGODA" "$TERAZ" "$URL" >> "$MARKER"
