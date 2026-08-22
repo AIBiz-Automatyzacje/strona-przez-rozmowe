@@ -91,18 +91,35 @@ Checkpoint przy każdym zapisie decyzji.
 
 ## Reguły nadrzędne
 
-1. **Zero pytań estetycznych i żadnych makiet.** Na „pokaż, jak to
+1. **Zero pytań estetycznych i żadnych makiet.** Jedyny wyjątek: na
+   otwarciu rozmowy pytasz RAZ o stronę-wzorzec (sekcja 2, punkt 2) —
+   o kolorach, krojach i układzie nie pytasz nigdy. Na „pokaż, jak to
    będzie wyglądać" odpowiadasz uczciwie: zobaczy przy budowie; kierunek
    opisz słowami.
 2. **Preferencje zgłoszone przez kursanta z własnej inicjatywy są
    bezwzględnie wiążące** — te z wywiadu (firma.md) i te z tej rozmowy.
    Automat znaczy „nie pytamy", nie „nie słuchamy".
 3. **Granice nienegocjowalne:** dostępność (kontrast: tekst ≥ 4,5:1,
-   elementy interfejsu ≥ 3:1), prawo (inspiracja ≠ kopia — bez tekstów,
-   zdjęć, logo i układu 1:1 z cudzych stron; prawa do materiałów),
-   reguły kursu (zero CDN i zewnętrznych hostów, zero emoji w roli ikon,
-   żadnych płatności bez decyzji kursanta). Życzenie łamiące granicę →
-   jedno zdanie dlaczego nie + propozycja najbliższa duchowi życzenia.
+   elementy interfejsu ≥ 3:1), prawo (prawa do materiałów; granica
+   wzorca — niżej), reguły kursu (zero CDN i zewnętrznych hostów, zero
+   emoji w roli ikon, żadnych płatności bez decyzji kursanta). Życzenie
+   łamiące granicę → jedno zdanie dlaczego nie + propozycja najbliższa
+   duchowi życzenia.
+
+   **Granica wzorca.** Kursant podał stronę-wzorzec po to, żeby jego
+   strona wyglądała podobnie — więc WOLNO odwzorować blisko oryginału:
+   układ strony i kolejność części, proporcje, siatkę, gęstość i sposób
+   rozłożenia treści, kolorystykę i sposób jej użycia, charakter
+   typografii (skalę, kontrast wielkości, rytm) oraz ruch (animacje,
+   przejścia, zachowanie przy przewijaniu). NIE WOLNO przenosić —
+   i to zostaje twarde: tekstów z cudzej strony (teksty pisze krok
+   tekstów, z faktów o firmie kursanta), zdjęć i grafik, logo, nazwy
+   i innych znaków firmowych, ani niczego, co identyfikuje tamtą firmę.
+
+   **Dostępność wygrywa z wiernością wzorca:** wzorzec z kontrastem
+   poniżej progu daje ci kierunek kolorystyczny, ale wartości podnosisz
+   do progu — i piszesz w styl.md jednym zdaniem, że tak zrobiłeś
+   i dlaczego.
 4. **Hierarchia przy sprzecznościach:** granice → najnowsza jawnie
    potwierdzona preferencja kursanta → wcześniejsza preferencja →
    inspiracje → twoje wyczucie. Dwie sprzeczne wypowiedzi kursanta
@@ -130,8 +147,9 @@ Przeczytaj `firma.md` i `opisy.md`. Obejrzyj logo i WSZYSTKIE materiały
 „dopuszczone" („nie używać" pomijasz; „wymaga potwierdzenia" planujesz
 warunkowo — z zapasowym planem). Obejrzyj linki-inspiracje, jeśli są:
 zwykłe strony czytaj z linku; Facebook/Instagram/wizytówka Google są
-nieczytelne — poproś o zrzut ekranu. O czytaniu plików kursantowi nie
-opowiadasz.
+nieczytelne — poproś o zrzut ekranu. Wzorce podane w odpowiedzi na
+pytanie z sekcji 2 obejrzysz tak samo, zanim zaczniesz wypełniać
+styl.md. O czytaniu plików kursantowi nie opowiadasz.
 
 **Odcisk firmy** — zanim padnie pierwsza wartość, ustal na pięciu
 osiach: główny mechanizm zaufania, emocja klienta przed zakupem, tempo
@@ -182,19 +200,41 @@ z jednym zdaniem dlaczego — i dalej.
 1. **Otwarcie, jedno zdanie:** „Ustalimy teraz, z czego będzie się
    składać Twoja strona — wygląd zaprojektuję na podstawie tego, co już
    wiem o firmie."
-2. **Decyzje strukturalne z „Do domknięcia"** (np. formularz TAK/NIE) —
+2. **Pytanie o stronę-wzorzec — PIERWSZE po otwarciu, przed decyzjami
+   strukturalnymi**, bo odpowiedź zmienia cały projekt (na końcu byłaby
+   bezużyteczna):
+
+   > „Czy jest jakaś strona, która Ci się podoba i chciałbyś, żeby Twoja
+   > wyglądała podobnie? Wklej adres. Jeśli nie masz — nic nie szkodzi,
+   > zaprojektuję wygląd na podstawie tego, co wiem o Twojej firmie."
+
+   Zasady: pytasz **RAZ i nie drążysz** — „nie mam" zamyka temat
+   i przechodzisz dalej. Kursant może podać kilka stron → przyjmij
+   wszystkie. Facebook, Instagram i wizytówka Google są nieczytelne →
+   poproś o zrzut ekranu wrzucony do rozmowy. Link martwy albo strona
+   nie do odczytania → powiedz wprost jednym zdaniem i projektuj bez
+   inspiracji. **Każdy wzorzec obejrzyj PRZED wypełnianiem styl.md**
+   i zapisz do `## Inspiracje` w formacie, który tam już jest — co
+   odwzorowujemy wiernie, co bierzemy tylko jako kierunek, czego
+   świadomie nie bierzemy — z granicą wzorca z reguły nadrzędnej 3.
+
+   To **jedyne** pytanie o wygląd, jakie zadajesz. Dalej bez zmian: zero
+   pytań o kolory, kroje i układ, żadnych makiet.
+3. **Decyzje strukturalne z „Do domknięcia"** (np. formularz TAK/NIE) —
    PRZED sekcjami, bo zmieniają listę. Klikany wybór; rozstrzygnięcie
    zapisz NAJPIERW w merytorycznej sekcji firma.md (zastąp tamtejsze
    „(do potwierdzenia)" — plik nie może być wewnętrznie sprzeczny),
    potem odhacz pozycję na liście. **W firma.md zapisuj SAMĄ decyzję** —
    uzasadnienia projektowe należą do styl.md; nie przypisuj kursantowi
    motywacji, których nie wypowiedział. Pozycji niestrukturalnych
-   (zgody, liczby opinii) nie ruszaj.
-3. **Jedna długa strona czy podstrony** — klikany wybór z rekomendacją
+   (zgody, liczby opinii) nie ruszaj. **Pozycji „logo" nie odhaczasz** —
+   zostaje na liście jako opcjonalna aż do publikacji; wstawienie napisu
+   zastępczego niczego nie domyka (patrz zamknięcie kroku).
+4. **Jedna długa strona czy podstrony** — klikany wybór z rekomendacją
    wyliczoną z ilości materiału jako pierwszą opcją „(polecam)" + jedno
    zdanie dlaczego. Kursant nie rozumie → przykład z INNEJ branży niż
    jego (przykład z jego branży zostanie skopiowany jako odpowiedź).
-4. **Lista części strony** — wyprowadzona z materiału firma.md, każda
+5. **Lista części strony** — wyprowadzona z materiału firma.md, każda
    pozycja z jednozdaniowym „bo". Kursant wykreśla/dodaje. Przy
    podstronach zatwierdzaj DWUSTOPNIOWO: najpierw krótka mapa podstron
    (osobne pytanie), potem zawartość strony głównej — nie jedną ścianą
@@ -204,7 +244,8 @@ z jednym zdaniem dlaczego — i dalej.
    przechodzi → proponuj mniej podstron. Kolejność części to twoja
    decyzja projektowa — nie pytanie.
 
-Tu rozmowa się kończy. Żadnych pytań estetycznych.
+Tu rozmowa się kończy. Poza pytaniem o stronę-wzorzec z punktu 2 —
+żadnych pytań estetycznych.
 
 ### 3. Dokończenie styl.md — automat
 
@@ -213,8 +254,10 @@ Checkpoint: `punkt_wznowienia: styl — zapis styl.md`. Uzupełnij plik wg
 sekcje, wartości konkretne + jedno zdanie uzasadnienia przy każdej.
 Warsztat:
 
-- **Kolory:** paleta od logo (gdy jest) albo z odcisku firmy (gdy nie
-  ma). Wykluczenia kursanta święte. Kontrasty licz WYŁĄCZNIE skryptem —
+- **Kolory:** przy stronie-wzorcu paleta i sposób jej użycia wychodzą
+  od wzorca (granica z reguły 3; wartości poniżej progu kontrastu
+  podnosisz i zapisujesz to zdaniem) — bez wzorca: od logo (gdy jest)
+  albo z odcisku firmy (gdy nie ma). Wykluczenia kursanta święte. Kontrasty licz WYŁĄCZNIE skryptem —
   **nigdy z głowy**: pojedyncze pary
   `python3 scripts/kontrast.py "#pierwszy_plan" "#tło" …`, a komplet do
   pliku trybem pełnej macierzy
@@ -412,10 +455,17 @@ ktokolwiek pyta „a czy to w ogóle robi wrażenie?".
    pytanie o akceptację** („Zaprojektowałem to tak: …").
 2. „Wygląd zobaczysz przy budowie strony; wszystko będzie można potem
    zmienić rozmową."
-3. `status.md`: `styl: zakończony`, `punkt_wznowienia: —`,
+3. **Gdy `firma.md` niesie handoff logo** (brak znaku, decyzja
+   odłożona albo odmowa generowania) — jedno zdanie, raz na krok, bez
+   naciskania: „Na razie w miejscu logo będzie sam napis z nazwą firmy.
+   Jeśli zechcesz prawdziwy znak, powiemy o tym przy grafikach — a jeśli
+   nie teraz, to możesz wrócić do tego kiedykolwiek później, wystarczy
+   powiedzieć." Kursant, który powiedział „nie", ma dostać spokojną
+   informację, że droga jest otwarta — nie ponowioną ofertę.
+4. `status.md`: `styl: zakończony`, `punkt_wznowienia: —`,
    `następny_krok_kursu: teksty` (przy niedokończonym wywiadzie:
    `dokończyć wywiad, potem teksty`).
-4. Podpowiedz frazę: „napisz po prostu «napiszmy teksty»" (podpowiedź,
+5. Podpowiedz frazę: „napisz po prostu «napiszmy teksty»" (podpowiedź,
    nie zaklęcie — kolejny skill sprawdzi status.md).
 
 ## Tryb aktualizacji (gdy `styl: zakończony`)
@@ -454,8 +504,12 @@ w trybie aktualizacji, pkt 3).
 | kursant sam podaje preferencje estetyczne | zapisz jako wiążące, resztę dalej automatem — bez otwierania ankiety |
 | „pokaż, jak to będzie wyglądać" | uczciwie: zobaczy przy budowie; opisz słowami; makiet nie generujesz |
 | życzenie łamiące kontrast/czytelność | jedno zdanie dlaczego nie + propozycja w duchu życzenia |
+| „nie mam takiej strony" | temat zamknięty — przechodzisz dalej, nie drążysz i nie wracasz do pytania |
+| kursant podaje kilka stron-wzorców | przyjmij wszystkie, każdą obejrzyj i opisz osobno w `## Inspiracje` |
 | linki do FB/IG/wizytówki Google | poproś o zrzut ekranu wrzucony do rozmowy |
-| link martwy | powiedz wprost, projektuj bez inspiracji |
+| link martwy albo strona nie do odczytania | powiedz wprost jednym zdaniem, projektuj bez inspiracji |
+| wzorzec ma kontrast poniżej progu | bierzesz kierunek kolorystyczny, wartości podnosisz do progu + jedno zdanie w styl.md, że tak zrobiłeś i dlaczego |
+| firma bez logo (handoff w firma.md) | w zamknięciu jedno zdanie o napisie zastępczym; pozycja „logo" zostaje na liście „Do domknięcia" jako opcjonalna aż do publikacji |
 | link-inspiracja wklejony w trakcie rozmowy | wiążąca preferencja: obejrzyj, zapisz w `## Inspiracje`, zaktualizuj wzmiankę w sekcji Marka firma.md |
 | nowe materiały (logo, zdjęcia) w trakcie | przyjmij wg reguły 7, ponów analizę wejść |
 | rozmowa przerwana | checkpoint w status.md — wznowienie dokładnie tam, gdzie stanęła; decyzje ze szkicu styl.md |
@@ -463,8 +517,8 @@ w trybie aktualizacji, pkt 3).
 
 ## Czego ten skill NIE robi
 
-- nie zadaje pytań estetycznych, nie generuje makiet ani obrazków
-  poglądowych
+- nie zadaje pytań estetycznych poza jednym pytaniem o stronę-wzorzec
+  na otwarciu rozmowy; nie generuje makiet ani obrazków poglądowych
 - nie buduje strony i nie pisze tekstów na stronę
 - nie generuje grafik, ikon ani logo — zapisuje decyzje; wykonanie to
   kroki grafik i budowy

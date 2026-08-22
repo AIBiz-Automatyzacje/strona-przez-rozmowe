@@ -20,13 +20,25 @@ akcentu na zielony".
    pamięcią projektu — po trzech miesiącach mówi kursantowi (i Claude'owi),
    czego nie psuć.
 3. **Sekcja „Inspiracje" oddziela obserwację od decyzji.** Co widzieliśmy
-   na stronie-wzorcu, co z tego bierzemy, a czego świadomie nie.
+   na stronie-wzorcu, co z tego bierzemy, a czego świadomie nie —
+   i **jak blisko wzorca idziemy**: co odwzorowujemy wiernie, co bierzemy
+   tylko jako kierunek, czego świadomie nie bierzemy.
 4. **Sekcja „Czego nie robimy"** — równie ważna jak reszta. Blokuje dryf
    przy późniejszych zmianach („dodaj animację" → Claude sprawdza, że
    ustaliliśmy zero animacji dekoracyjnych — i dopyta, zamiast dodać).
-5. **Inspiracja ≠ kopia.** Z cudzej strony wolno wziąć kierunek: nastrój,
-   zasadę kompozycji, charakter typografii. Nie wolno: tekstów, zdjęć, logo,
-   ani odwzorowania 1:1 układu i kolorystyki. Ta zasada stoi w pliku jawnie.
+5. **Granica wzorca.** Kursant podaje stronę-wzorzec po to, żeby jego
+   strona wyglądała podobnie — więc z cudzej strony **wolno odwzorować
+   blisko oryginału**: układ i kolejność części, proporcje, siatkę,
+   gęstość i sposób rozłożenia treści, kolorystykę i sposób jej użycia,
+   charakter typografii (skalę, kontrast wielkości, rytm) oraz ruch
+   (animacje, przejścia, zachowanie przy przewijaniu). **Nie wolno
+   przenosić** — to twarda granica: tekstów (teksty pisze krok tekstów,
+   z faktów o firmie kursanta), zdjęć i grafik, logo, nazwy i innych
+   znaków firmowych, ani niczego, co identyfikuje tamtą firmę.
+   Dostępność wygrywa z wiernością wzorca: kontrast poniżej progu bierzemy
+   jako kierunek kolorystyczny, a wartości podnosimy do progu — z jednym
+   zdaniem w pliku, że tak zrobiono i dlaczego. Ta zasada stoi w pliku
+   jawnie.
 6. **Plik mówi językiem kursanta.** Każda sekcja zaczyna się decyzją
    opisaną po polsku, bez żargonu; wartości czysto techniczne (tokeny
    ruchu, szczegóły plików fontów) stoją w krótkim podbloku „Dla budowy"
@@ -95,7 +107,7 @@ akcentu na zielony".
 |---|---|
 | `## Kierunek` | 2–3 zdania nastroju — jak strona ma działać na klienta; **nazwany ton estetyczny** (zasada 12) z jednym zdaniem, czemu wynika z odcisku |
 | `## Odcisk i decyzje niezamienne` | **obowiązkowa**: pięć osi odcisku firmy, ≥ 3 konsekwencje wizualne z odniesieniem do id sekcji lub nazwy tokenu, ≥ 3 decyzje nie do przeniesienia na konkurenta |
-| `## Inspiracje` | skąd kierunek: linki/zrzuty + co bierzemy, czego nie |
+| `## Inspiracje` | skąd kierunek: linki/zrzuty + jak blisko wzorca idziemy — co odwzorowujemy wiernie, co bierzemy tylko jako kierunek, czego świadomie nie bierzemy |
 | `## Dominanta i ranking` | **obowiązkowa**: strategia dominanty, tabela priorytetów treści i zasobów, bilans pierwszego ekranu, tryb akcentu |
 | `## Kolory` | tło, tekst, akcent, tło kart — wartości hex + dlaczego; **atmosfera tła** (zasada 13): płasko/gradient/ziarno/wzór jako nazwana decyzja |
 | `## Typografia` | konkretna rodzina i wagi z manifestu skilla (nie „w duchu X"), charakter, skala, baza 16 px |
@@ -289,10 +301,13 @@ danych, przy reduced-motion zostaje sam poster.
 Kto wypełnia ten plik (rewizja 12.08.2026): **kierunek projektuje Claude
 w pełnym automacie** — kursant nie odpowiada na żadne pytanie o kolory,
 fonty czy animacje; z kursantem ustalana jest tylko **struktura strony**
-(jedna strona/podstrony, lista sekcji → `## Układ i rytm`). Gdy w `firma.md`
-są linki-inspiracje, kierunek wychodzi od nich; gdy ich nie ma (przypadek
-typowy) — od logo, branży i charakteru firmy, a sekcja `## Inspiracje`
-opisuje, skąd wzięły się decyzje, zamiast linków od kursanta. Preferencje
+(jedna strona/podstrony, lista sekcji → `## Układ i rytm`) oraz zadawane
+raz, na otwarciu rozmowy, pytanie o stronę-wzorzec. Gdy kursant poda
+wzorzec — albo gdy linki-inspiracje są już w `firma.md` — kierunek
+wychodzi od nich, tak blisko oryginału, jak pozwala granica wzorca
+(zasada 5); gdy ich nie ma — od logo, branży i charakteru firmy,
+a sekcja `## Inspiracje` opisuje, skąd wzięły się decyzje, zamiast
+linków od kursanta. Preferencje
 zgłoszone przez kursanta z własnej inicjatywy są wiążące.
 
 ## Wypełniony przykład
@@ -347,9 +362,13 @@ liczby lat. Relacja: jeden człowiek z ekipą, rozmowa wprost.
 ## Inspiracje
 
 **Wzorzec 1:** strona X (link wklejony przez Wojtka, obejrzana 11.08).
-- Bierzemy: ciemne tło z ciepłym odcieniem zamiast czystej czerni; sekcję
-  „liczby mówią" (lata doświadczenia, liczba realizacji) wysoko na stronie;
-  duży kontrast rozmiarów nagłówków.
+- Odwzorowujemy wiernie: kolejność części (liczby → realizacje → oferta),
+  asymetryczny podział otwarcia mniej więcej 1/3 do 2/3, duży kontrast
+  rozmiarów nagłówków, gęstość pasa konkretów.
+- Bierzemy jako kierunek: ciemne tło z ciepłym odcieniem zamiast czystej
+  czerni — u wzorca tekst pomocniczy ma na nim 3,1:1, więc bierzemy
+  kierunek koloru, a wartość rozjaśniamy do `#a8a29e` (4,9:1), bo tekst
+  poniżej 4,5:1 nie przechodzi granicy dostępności.
 - Nie bierzemy: animacji przy przewijaniu (rozprasza i spowalnia), zdjęć
   stockowych z uśmiechniętymi modelami (u nas tylko prawdziwe realizacje),
   pięciu podstron (za mało treści, one-page wystarczy).
@@ -359,8 +378,9 @@ liczby lat. Relacja: jeden człowiek z ekipą, rozmowa wprost.
   Bierzemy tylko jedno: grube obramowanie przycisku głównego, żeby CTA było
   nie do przeoczenia.
 
-Z żadnego wzorca nie kopiujemy tekstów, zdjęć, logo ani układu 1:1 —
-inspiracja to kierunek, nie kalka.
+Z żadnego wzorca nie kopiujemy tekstów, zdjęć ani logo — układ, kolory
+i rytm wolno odwzorować blisko, cudza treść i znaki firmowe zostają
+u właściciela.
 
 ## Dominanta i ranking
 
