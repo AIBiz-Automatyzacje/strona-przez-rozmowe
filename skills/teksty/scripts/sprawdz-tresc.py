@@ -68,6 +68,11 @@ WIERSZ_TABELI = re.compile(r"^\s{0,3}\|")
 INSTRUKCJA = re.compile(r"\[[^\]]{10,}\]")
 PUSTE = {"", "…", "...", "todo", "-", "—", "[]", "[do uzupelnienia]", "tbd"}
 
+# Pauzy: flagujemy je w treści strony (ślad generatora), ale nie w zakresach
+# liczbowych, gdzie są poprawne („150–200 zł", „1,5–2 godziny").
+PAUZA = re.compile(r"[–—]")
+ZAKRES_PAUZA = re.compile(r"\d[\d\s.,]*[–—][\d\s.,]*\d")
+
 WYMAGANE_WSPOLNE = ["nazwa", "telefon", "teren", "godziny", "stopka"]
 OPCJONALNE_WSPOLNE = ["e-mail", "profile"]
 OCZEKIWANIE = "oczekuje na material"
@@ -922,6 +927,42 @@ def sprawdz_typografie(raport: Raport, tresc: str) -> None:
             raport.ostrzez(f"linia {numer}: prosty cudzysłów \" — po polsku „tak”.")
 
 
+def sprawdz_pauzy(raport: Raport, tresc: str) -> None:
+    """Flaguje pauzy (— i –) w treści strony.
+
+    Pauza wstawiona w środek zdania to najczęstszy ślad generatora
+    w polskim tekście — czyta się ją gorzej niż przecinek, kropkę czy
+    dwukropek, a model sięga po nią odruchowo. Wyjątki, których NIE
+    flagujemy, bo tam pauza jest poprawna: zakresy liczbowe
+    („150–200 zł", „1,5–2 godziny") oraz pojedyncza pauza jako
+    oznaczenie pustej wartości (patrz PUSTE).
+    """
+    for numer, linia in enumerate(tresc.splitlines(), 1):
+        if "`" in linia:
+            continue
+        if linia.strip() in PUSTE:
+            continue
+
+        if WIERSZ_TABELI.match(linia):
+            komorki = [k.strip() for k in linia.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-{2,}:?", k) for k in komorki if k):
+                continue  # linia rozdzielająca nagłówek tabeli
+            do_sprawdzenia = " ".join(k for k in komorki if k not in PUSTE)
+        else:
+            pole = POLE.match(linia)
+            if pole and pole.group(3).strip() in PUSTE:
+                continue
+            do_sprawdzenia = linia
+
+        bez_zakresow = ZAKRES_PAUZA.sub(" ", do_sprawdzenia)
+        if PAUZA.search(bez_zakresow):
+            raport.ostrzez(
+                f"linia {numer}: pauza — albo – w tekście strony; "
+                "przepisz na przecinek, kropkę, dwukropek albo nawias "
+                "(zakresy liczbowe typu „150–200 zł” są w porządku)."
+            )
+
+
 def sprawdz_powtorzenia(raport: Raport, tresc: str) -> None:
     """Szuka refrenu: tego samego ZDANIA powtórzonego w kilku miejscach.
 
@@ -1470,6 +1511,7 @@ def main() -> int:
     sprawdz_zdjecia(raport, styl, tresc, opisy)
     sprawdz_dane_kontaktowe(raport, tresc, wspolne)
     sprawdz_typografie(raport, tresc)
+    sprawdz_pauzy(raport, tresc)
     sprawdz_powtorzenia(raport, tresc)
     sprawdz_refren_glownej(raport, tresc, wspolne)
     sprawdz_spojnosc_cen(raport, tresc)

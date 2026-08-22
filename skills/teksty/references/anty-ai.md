@@ -68,6 +68,24 @@ i doświadczenie", „zadowolenie klienta naszym priorytetem",
 „nowoczesny sprzęt" (bez nazwy albo skutku), „konkurencyjne ceny"
 (bez kwoty).
 
+**Pauza w środku zdania — wytnij ją bezwzględnie.** To dziś najpewniejszy
+ślad generatora w polskim tekście: model sięga po myślnik odruchowo, tam
+gdzie człowiek postawiłby przecinek, kropkę albo dwukropek. Czytelnik
+gubi na niej rytm, a kilka pauz na jednym ekranie sprawia, że cała strona
+brzmi maszynowo.
+
+| Zamiast | Napisz |
+|---|---|
+| „Sprzątamy codziennie — to nasz standard." | „Sprzątamy codziennie. To nasz standard." |
+| „Wchodzimy do pustego mieszkania — wychodzimy, gdy można się wprowadzać." | „Wchodzimy do pustego mieszkania, wychodzimy, gdy można się wprowadzać." |
+| „Jedno jest pewne — terminu dotrzymamy." | „Jedno jest pewne: terminu dotrzymamy." |
+| „Remont łazienki — najczęstsze pierwsze zlecenie — trwa dwa tygodnie." | „Remont łazienki (najczęstsze pierwsze zlecenie) trwa dwa tygodnie." |
+
+Dotyczy obu pauz: długiej `—` i krótkiej `–`. **Wyjątek, w którym pauza
+zostaje: zakresy liczbowe** — „150–200 zł", „1,5–2 godziny", „3–4 dni".
+Tam jest poprawna i nie ma czego poprawiać. Zwykły dywiz w wyrazach
+złożonych („biało-czerwony", „e-mail") to osobny znak, nie rusza się go.
+
 **Kalki z angielskiego → polskie odpowiedniki:**
 
 | Kalka | Zamiast tego |
