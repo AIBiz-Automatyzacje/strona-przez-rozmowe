@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$InputPath,
     [Parameter(Mandatory = $true)][string]$OutputPath,
@@ -17,7 +17,7 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = "Stop"
-$ToolVersion = "obrobka-windows/1.1.1"
+$ToolVersion = "obrobka-windows/1.1.2"
 
 Add-Type -AssemblyName System.Drawing
 
@@ -192,7 +192,7 @@ try {
         $final.Dispose()
         $final = $padded
         $outWidth = $CanvasSquare; $outHeight = $CanvasSquare
-        $operations.Add("osadzenie na przezroczystym płótnie $CanvasSquare×$CanvasSquare")
+        $operations.Add("osadzenie na przezroczystym płótnie ${CanvasSquare}x${CanvasSquare}")
     }
     $bytes = Get-ImageBytes $final $extension $Quality
     Save-Atomic $bytes $outputFull ([bool]$Overwrite)
@@ -208,7 +208,11 @@ finally {
 $check = [System.Drawing.Image]::FromFile($outputFull, $false)
 try {
     if ($check.Width -ne $outWidth -or $check.Height -ne $outHeight) { throw "Błędne wymiary wyniku" }
-    if ($check.PropertyIdList.Count -ne 0) { throw "Wynik nadal zawiera metadane: $($check.PropertyIdList -join ',')" }
+    # 20624/20625 (PropertyTagLuminanceTable/PropertyTagChrominanceTable) to tabele
+    # kwantyzacji dopisywane przez sam enkoder JPEG GDI+ przy zapisie — nie są
+    # prywatnymi metadanymi i nie da się ich uniknąć na Windows
+    $leftover = @($check.PropertyIdList | Where-Object { $_ -notin 20624, 20625 })
+    if ($leftover.Count -ne 0) { throw "Wynik nadal zawiera metadane: $($leftover -join ',')" }
 }
 finally { $check.Dispose() }
 
