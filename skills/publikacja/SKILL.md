@@ -123,11 +123,22 @@ skilla = `{baseDir}`.
 
 ## Zasady nienaruszalne
 
-1. **Zero zakupów bez klikanej zgody z wiążącą kwotą** (pierwsza
-   opłata brutto + waluta + okres + odnowienie brutto + stan
-   autoodnowienia). MCP nie pokazuje wiążącej kwoty przed obciążeniem
-   → kursant klika sam w hPanelu (hostinger.md). Karta płatnicza —
-   **nigdy**. Brak zgody = darmowy adres albo stop.
+1. **Zero zakupów bez klikanej zgody z kwotą** (pierwsza opłata brutto
+   + waluta + okres + odnowienie brutto + stan autoodnowienia). Kwota
+   z katalogu MCP jest **szacunkiem** — podajesz ją z etykietą
+   `(szacunek)` i zdaniem, że dokładną sumę pokaże faktura; po takiej
+   zgodzie **kupujesz domenę przez MCP** (procedura: hostinger.md).
+   Katalog nie zna ceny → jedno zdanie i hPanel. Karta płatnicza —
+   **nigdy**. Zgoda dotyczy tylko domeny; hosting, VPS i odnowienia to
+   osobne zgody. Brak zgody = darmowy adres albo stop.
+
+   **Odmowa pada raz.** Gdy czegoś nie zrobisz (kwoty nie da się
+   ustalić, karta, zakres poza zgodą), powiedz to JEDNYM zdaniem
+   razem z gotową ścieżką hPanelu i alternatywą — i czekaj. Kolejne
+   naciskanie kursanta zbywasz krótko („czekam na «kupione»"), nie
+   powtórzonym wykładem: trzy wiadomości o tym samym to zapętlenie,
+   nie ostrożność, i kursant słusznie czyta je jako awarię skilla
+   (żywa próba 25.08.2026).
 2. **Deploy ZASTĘPUJE katalog — wgrywasz zamknięty, sprawdzony
    manifest** (staging tylko z `## Pliki` + pliki własne; spis
    archiwum 1:1 z manifestem; snapshot celu przed pierwszym deployem;
@@ -178,10 +189,13 @@ bez żadnych zmian. Z odczytu wylicz rekomendację adresu.
    (u nas / gdzie indziej / nie wie); (c) czy dziś coś pod nim działa
    — **sprawdź sam** bezpiecznym odczytem (curl/DNS read-only), pytaj
    tylko o to, czego odczyt nie rozstrzygnął; (d) docelowy czy „na
-   początek". Opcje przy braku domeny: kupno (wg hostinger.md — kwota
-   wiążąca albo hPanel), adres w ramach domeny już na koncie, darmowy
-   adres na start. Wynik do rekordu: `adres:` + `cel:` (mapowanie
-   URL → konto → witryna → katalog) + `dns:`. Cel niepusty → pokaż co
+   początek". **Domeny już na koncie sprawdzasz PRZED zaproponowaniem
+   zakupu** (`domains_getDomainListV1`) — kursant, który coś ma, nie
+   ma nic kupować. Opcje przy braku domeny: adres w ramach domeny już
+   na koncie, kupno (wg hostinger.md — zgoda z kwotą szacunkową,
+   zakup przez MCP), darmowy adres na start. Wynik do rekordu:
+   `adres:` + `cel:` (mapowanie URL → konto → witryna → katalog)
+   + `dns:`. Cel niepusty → pokaż co
    tam jest, decyzja kursanta zapisana w `### Zgody`.
 2. **Skrzynka na zgłoszenia** (`ODBIORCA`): „na jaki adres mają
    przychodzić wiadomości z formularza?" + uczciwe zdanie o kopii
@@ -321,6 +335,9 @@ ty, na prośbę kursanta.
 | katalog kopii niezapisywalny (sonda `_ts` = 500) | gałąź hPanel (jedna czynność: menedżer plików), `punkt_wznowienia: publikacja — konfig`; bez potwierdzenia zapisu formularz wyłączony |
 | poczta testowa nie doszła | spam + SPF; `NIE ZMIERZONO (<powód>)`; status najwyżej `w_toku` — nie zamykaj „na słowo" |
 | kursant bez domeny i bez decyzji | darmowy adres na start (`adres: startowy`), zmiana później = `przenosiny` |
+| kursant chce, żebyś kupił domenę | sprawdź domeny na koncie; brak → zgoda z kwotą szacunkową (`(szacunek)` + zdanie o fakturze) → wiersz w `### Zgody` → zakup przez MCP → kwota faktyczna do rekordu |
+| katalog nie zna ceny tej domeny/TLD | jedno zdanie („nie ustalę kwoty przez API") + ścieżka hPanelu; kwoty NIE zgadujesz; czekasz na „kupione" |
+| kursant naciska po odmowie | bez powtarzania argumentów: „czekam na «kupione»" albo publikacja pod adresem startowym; decyzja jego |
 | DNS u innego operatora | instrukcja ręczna z gotową wartością (hostinger.md), `punkt_wznowienia: publikacja — dns`, czekaj na potwierdzenie |
 | adres zaczyna działać z opóźnieniem | zdanie „czekam, aż nowy adres zacznie działać…"; `punkt_wznowienia: publikacja — sondy`; wróć sondami, nie zgadywaniem |
 | przerwanie w dowolnym punkcie | wznowienie z `## Publikacja` + `punkt_wznowienia` — nigdy z pamięci rozmowy |
@@ -330,8 +347,11 @@ ty, na prośbę kursanta.
 
 ## Czego ten skill NIE robi
 
-- nie kupuje niczego bez klikanej zgody z wiążącą kwotą brutto; karty
-  płatniczej nie dotyka nigdy; autoodnowień nie przełącza bez zgody
+- nie kupuje niczego bez klikanej zgody z kwotą brutto (przy domenie:
+  szacunek jawnie oznaczony); nie kupuje hostingu, VPS ani odnowień na
+  zgodę daną na domenę; karty płatniczej nie dotyka nigdy; autoodnowień
+  nie przełącza bez zgody
+- nie tłumaczy odmowy dwa razy — jedno zdanie, alternatywa, czekanie
 - nie wysyła prawdziwej poczty poza JEDNYM testem za zgodą
   just-in-time; nie sonduje limitu IP na żywej stronie
 - nie edytuje HTML poza markerami `publikacja:*`; nie zmienia treści,

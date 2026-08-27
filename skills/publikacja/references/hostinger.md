@@ -8,8 +8,8 @@ MCP `plugin:hostinger` i twarde granice. Lekcje z żywego wdrożenia
 
 | Ścieżka | Operacje |
 |---|---|
-| **MCP (automat)** | odczyt konta/planu/witryn, subdomena, darmowa subdomena, odczyt PHP/ini, DNS domen NA Hostingerze (migawka + walidacja + merge), deploy statyczny, spis/odczyt plików celu, zadanie cykliczne (cron) |
-| **hPanel (kursant)** | karta płatnicza (ZAWSZE), zakup bez wiążącej kwoty w API, zakup hostingu współdzielonego, aktywacja bezpłatnego planu poczty, menedżer plików (katalog runtime, gdy MCP nie może) |
+| **MCP (automat)** | odczyt konta/planu/witryn, subdomena, darmowa subdomena, odczyt PHP/ini, DNS domen NA Hostingerze (migawka + walidacja + merge), deploy statyczny, spis/odczyt plików celu, zadanie cykliczne (cron), zakup domeny po klikanej zgodzie z kwotą szacunkową |
+| **hPanel (kursant)** | karta płatnicza (ZAWSZE), zakup domeny gdy katalog nie zna ceny, zakup hostingu współdzielonego, aktywacja bezpłatnego planu poczty, menedżer plików (katalog runtime, gdy MCP nie może) |
 | **operator zewnętrzny** | DNS domeny zarządzanej poza Hostingerem — instrukcja ręczna, MCP tego nie naprawi |
 | **stop** | brak pewności co do celu deployu; istniejąca zawartość pod adresem; kursant nie zarządza domeną |
 
@@ -43,22 +43,50 @@ Gałąź ręczna = JEDNA prosta czynność dla kursanta (bez żargonu, np.
   (`curl -sSI`, publiczny DNS) — sprawdź, czy coś tam działa, ZANIM
   zapytasz kursanta o brakujący fakt.
 
-## Zakup domeny — wiążąca kwota albo hPanel
+## Zakup domeny — zgoda na kwotę szacunkową
 
 `domains_checkDomainAvailabilityV1` → dostępność.
 `billing_getCatalogItemListV1` → ceny, ale **katalog jest netto
 i orientacyjny** (`domena-hostinger-instrukcja.md`): faktyczne `total`
-bywa znane dopiero po zakupie. Zasada:
+bywa znane dopiero po zakupie.
 
-1. Zgoda wymaga: pierwsza opłata **brutto** + waluta + okres + cena
-   odnowienia brutto z okresem + stan autoodnowienia.
-2. MCP nie pokazuje wiążącej kwoty przed obciążeniem → **nie kupuj
-   przez API**: poprowadź kursanta do końcowego ekranu hPanelu,
-   kursant sam klika po zobaczeniu sumy; potem tylko odczytaj wynik
-   (`domains_getDomainListV1`).
-3. Autoodnowienia (`billing_enableAutoRenewalV1`/`disable…`) nie
-   przełączaj bez osobnej zgody. WHOIS: `domains_getWHOISProfileListV1`
-   / `createWHOISProfileV1` (wymagany do zakupu).
+Ta niepewność **nie jest powodem do odmowy** — jest treścią, którą
+kursant ma zobaczyć przed kliknięciem. Kupujesz przez MCP, gdy kursant
+kliknął zgodę zawierającą jawnie oznaczony szacunek:
+
+1. **Zanim zaproponujesz zakup** — sprawdź, czy kursant już nie ma
+   czego trzeba: `domains_getDomainListV1`. Domena na koncie =
+   zakupu nie ma w ogóle, idziesz adresem istniejącym.
+2. **Treść zgody** (jedno wywołanie AskUserQuestion, wszystko w opisie
+   opcji): nazwa domeny, pierwsza opłata **brutto = katalog netto
+   + 23% VAT** z etykietą `(szacunek)`, waluta, okres, odnowienie
+   brutto z okresem, stan autoodnowienia — plus zdanie wprost:
+   „to kwota szacunkowa z cennika; dokładną sumę zobaczysz na
+   fakturze i może się różnić (promocje, podatek, kurs)". Kursant
+   klika ze świadomością tej różnicy — i to jest ważna zgoda.
+3. **Wiersz w `### Zgody` PRZED wywołaniem** (czas, akcja
+   `zakup-domeny`, domena, kwota szacunkowa, okres, autoodnowienie),
+   `wynik` po. Bez wiersza zakupu nie ma.
+4. **Zakup:** WHOIS najpierw (`domains_getWHOISProfileListV1` /
+   `createWHOISProfileV1` — wymagany), potem
+   `domains_purchaseNewDomainV1`. Po zakupie odczytaj wynik
+   (`domains_getDomainListV1`) i **dopisz do rekordu kwotę faktyczną**,
+   gdy API ją zwróci — rozjazd wobec szacunku powiedz kursantowi
+   wprost, nie chowaj.
+5. **Kwoty nie zgaduj.** Katalog niedostępny albo bez pozycji dla tego
+   TLD → nie wymyślaj liczby: powiedz to jednym zdaniem i zejdź na
+   hPanel (kursant klika sam, ty odczytujesz wynik).
+6. **Granice zostają twarde:** karta płatnicza — nigdy, w żadnej
+   formie; autoodnowienia (`billing_enableAutoRenewalV1`/`disable…`)
+   nie przełączasz bez osobnej zgody; hosting, VPS i odnowienia to
+   osobne zgody, zgoda na domenę ich nie obejmuje.
+
+**Kursant naciska, a ty odmawiasz** (kwoty nie da się ustalić, karta,
+brak zgody): powiedz to **RAZ**, jednym zdaniem, razem z gotową
+ścieżką hPanelu i alternatywą — i **czekaj**. Powtórzone naciskanie
+nie generuje drugiego wykładu: krótkie „czekam na «kupione»" albo
+publikacja pod adresem startowym. Trzy wiadomości tłumaczące to samo
+to zapętlenie, nie ostrożność (żywa próba 25.08.2026).
 
 ## DNS i SPF — merge, nigdy ślepy zapis
 
@@ -147,8 +175,10 @@ upływie okresu").
 
 ## Czego NIGDY nie robisz przez MCP
 
-- `billing_createPurchaseOrderV1` / zakupy bez klikanej zgody
-  z wiążącą kwotą; kart płatniczych nie dotykasz w żadnej formie
+- zakupy bez klikanej zgody z kwotą (szacunkową, jawnie oznaczoną —
+  sekcja „Zakup domeny"); zakupy poza zakresem tej zgody
+  (`billing_createPurchaseOrderV1` na hosting, VPS, odnowienia);
+  kart płatniczych nie dotykasz w żadnej formie
 - `hosting_deleteWebsiteV1`, `DNS_resetDNSRecordsV1`,
   `DNS_deleteDNSRecordsV1` na cudzych wpisach — usuwanie tylko
   w trybie `zdjęcie` za jawną zgodą na konkretny URL
