@@ -17,7 +17,7 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = "Stop"
-$ToolVersion = "obrobka-windows/1.1.2"
+$ToolVersion = "obrobka-windows/1.1.3"
 
 Add-Type -AssemblyName System.Drawing
 
@@ -208,10 +208,12 @@ finally {
 $check = [System.Drawing.Image]::FromFile($outputFull, $false)
 try {
     if ($check.Width -ne $outWidth -or $check.Height -ne $outHeight) { throw "Błędne wymiary wyniku" }
-    # 20624/20625 (PropertyTagLuminanceTable/PropertyTagChrominanceTable) to tabele
-    # kwantyzacji dopisywane przez sam enkoder JPEG GDI+ przy zapisie — nie są
-    # prywatnymi metadanymi i nie da się ich uniknąć na Windows
-    $leftover = @($check.PropertyIdList | Where-Object { $_ -notin 20624, 20625 })
+    # Tagi techniczne dopisywane przez sam enkoder GDI+ przy zapisie — nie są
+    # prywatnymi metadanymi i nie da się ich uniknąć na Windows:
+    # JPEG: 20624/20625 (tabele kwantyzacji luminancji/chrominancji)
+    # PNG:  769 (gamma), 771 (sRGB rendering intent), 20752-20754 (pixel unit / px per unit X/Y)
+    $encoderTags = 20624, 20625, 769, 771, 20752, 20753, 20754
+    $leftover = @($check.PropertyIdList | Where-Object { $_ -notin $encoderTags })
     if ($leftover.Count -ne 0) { throw "Wynik nadal zawiera metadane: $($leftover -join ',')" }
 }
 finally { $check.Dispose() }
