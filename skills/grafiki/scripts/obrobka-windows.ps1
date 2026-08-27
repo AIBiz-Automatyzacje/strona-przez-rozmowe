@@ -17,7 +17,7 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = "Stop"
-$ToolVersion = "obrobka-windows/1.1.0-untested"
+$ToolVersion = "obrobka-windows/1.1.1"
 
 Add-Type -AssemblyName System.Drawing
 
@@ -158,7 +158,7 @@ $extension = [System.IO.Path]::GetExtension($outputFull).ToLowerInvariant()
 if ($extension -notin @(".jpg", ".jpeg", ".png")) { throw "Wynik musi być prawdziwym JPEG albo PNG" }
 if ($CanvasSquare -gt 0 -and $extension -ne ".png") { throw "-CanvasSquare jest dozwolone tylko dla PNG" }
 
-$source = [System.Drawing.Image]::FromFile($inputFull, $true, $true)
+$source = [System.Drawing.Image]::FromFile($inputFull, $true)
 $normalized = $null; $final = $null
 try {
     $sourceWidth = $source.Width; $sourceHeight = $source.Height
@@ -205,7 +205,7 @@ finally {
     $source.Dispose()
 }
 
-$check = [System.Drawing.Image]::FromFile($outputFull, $false, $true)
+$check = [System.Drawing.Image]::FromFile($outputFull, $false)
 try {
     if ($check.Width -ne $outWidth -or $check.Height -ne $outHeight) { throw "Błędne wymiary wyniku" }
     if ($check.PropertyIdList.Count -ne 0) { throw "Wynik nadal zawiera metadane: $($check.PropertyIdList -join ',')" }
