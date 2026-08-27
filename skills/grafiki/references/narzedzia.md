@@ -1,8 +1,9 @@
 # Narzędzia rdzenia — obróbka bez instalacji
 
-*Stan na 16.08.2026. macOS zmierzony (sonda w `kurs/narzedzia-grafiki/SONDA.md`),
-Windows przygotowany, ale **niezweryfikowany na prawdziwej maszynie** —
-mów o nim „gałąź przygotowana", nigdy „działa".*
+*Stan na 27.08.2026. macOS zmierzony (sonda w `kurs/narzedzia-grafiki/SONDA.md`),
+Windows **odebrany testem akceptacyjnym na żywej maszynie 27.08.2026**
+(Windows 11, PowerShell 5.1; ścieżki JPEG i PNG/-CanvasSquare, wersja
+narzędzia 1.1.4).*
 
 Wszystkie polecenia uruchamiaj **z katalogu głównego projektu kursanta**
 (tego, w którym leżą `docs/` i `strona/`). `{baseDir}` = katalog tego
@@ -99,10 +100,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{baseDir}\scripts\obrob
 
 `-ExecutionPolicy Bypass` dotyczy tylko tego procesu (Mark-of-the-Web na
 pobranym pluginie), nie zmienia ustawień kursanta. Rekord ma wersję
-`obrobka-windows/1.1.0-untested` — lint zgłasza `windowsAcceptance=PENDING`;
-do zaliczenia macierzy z SONDA.md nie mów kursantowi, że Windows jest
-sprawdzony. HEIC/WebP/SVG na Windows **nie są obiecane**: poproś o eksport
-JPEG/PNG z telefonu albo zastosuj legalny „bez obrazu".
+`obrobka-windows/1.1.4` z `windowsAcceptance` odebranym 27.08.2026 na
+żywym Windows 11 (JPEG i PNG/-CanvasSquare). HEIC/WebP/SVG na Windows
+**nie są obiecane**: poproś o eksport JPEG/PNG z telefonu albo zastosuj
+legalny „bez obrazu".
 
 ## 3. Wymiary docelowe i wagi
 

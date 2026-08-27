@@ -17,7 +17,7 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = "Stop"
-$ToolVersion = "obrobka-windows/1.1.3"
+$ToolVersion = "obrobka-windows/1.1.4"
 
 Add-Type -AssemblyName System.Drawing
 
@@ -222,9 +222,9 @@ $record = [ordered]@{
     schema = 1; tool = $ToolVersion; sourceName = $(if ($SourceName) { $SourceName } else { [System.IO.Path]::GetFileName($inputFull) })
     input = [ordered]@{ path = $inputFull; sha256 = Get-Sha256 $inputFull; width = $sourceWidth; height = $sourceHeight; orientation = $orientation }
     output = [ordered]@{ path = $outputFull; sha256 = Get-Sha256 $outputFull; format = $(if ($extension -eq ".png") { "png" } else { "jpeg" }); width = $outWidth; height = $outHeight }
-    parameters = [ordered]@{ crop = [ordered]@{ top = $top; right = $right; bottom = $bottom; left = $left }; maxLong = $MaxLong; quality = $(if ($extension -eq ".png") { $null } else { $Quality }); trimAlphaPadding = $(if ($TrimAlphaPadding -lt 0) { $null } else { $TrimAlphaPadding }); canvasSquare = $(if ($CanvasSquare -le 0) { $null } else { $CanvasSquare }); allowUpscale = $false; colorHandling = "GDI+ embedded-color-management -> fresh RGB bitmap; Windows branch requires real-machine acceptance test" }
+    parameters = [ordered]@{ crop = [ordered]@{ top = $top; right = $right; bottom = $bottom; left = $left }; maxLong = $MaxLong; quality = $(if ($extension -eq ".png") { $null } else { $Quality }); trimAlphaPadding = $(if ($TrimAlphaPadding -lt 0) { $null } else { $TrimAlphaPadding }); canvasSquare = $(if ($CanvasSquare -le 0) { $null } else { $CanvasSquare }); allowUpscale = $false; colorHandling = "GDI+ embedded-color-management -> fresh RGB bitmap; accepted on real Windows 11 machine 2026-08-27" }
     operations = @($operations)
-    verification = [ordered]@{ propertyItems = 0; orientation = 1; renderedContentWidth = $contentWidth; renderedContentHeight = $contentHeight; noUpscale = ([Math]::Max($contentWidth, $contentHeight) -le [Math]::Max($sourceWidth, $sourceHeight)); windowsAcceptance = "PENDING" }
+    verification = [ordered]@{ propertyItems = 0; orientation = 1; renderedContentWidth = $contentWidth; renderedContentHeight = $contentHeight; noUpscale = ([Math]::Max($contentWidth, $contentHeight) -le [Math]::Max($sourceWidth, $sourceHeight)); windowsAcceptance = "ACCEPTED 2026-08-27 (Windows 11, test na żywej maszynie)" }
 }
 $json = $record | ConvertTo-Json -Depth 8
 $utf8 = New-Object System.Text.UTF8Encoding($false)
